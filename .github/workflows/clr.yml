@@ -35,11 +35,15 @@ jobs:
       - name: Build DotKtX.Coil3 (coil-core)
         working-directory: clr
         run: dotnet build CoilCore/CoilCore.ktproj -c Release -p:DotKtXVersionSuffix=$SUFFIX 2>&1 | tee ../coil-core-build.log; exit ${PIPESTATUS[0]}
+      - name: Build DotKtX.Coil3.Network (coil-network-core)
+        working-directory: clr
+        run: dotnet build CoilNetworkCore/CoilNetworkCore.ktproj -c Release -p:DotKtXVersionSuffix=$SUFFIX 2>&1 | tee ../coil-network-core-build.log; exit ${PIPESTATUS[0]}
       - name: Pack
         working-directory: clr
         run: |
           dotnet pack Okio/Okio.ktproj -c Release --no-build -p:DotKtXVersionSuffix=$SUFFIX
           dotnet pack CoilCore/CoilCore.ktproj -c Release --no-build -p:DotKtXVersionSuffix=$SUFFIX
+          dotnet pack CoilNetworkCore/CoilNetworkCore.ktproj -c Release --no-build -p:DotKtXVersionSuffix=$SUFFIX
           ls -la artifacts/packages
       - name: Publish to release ci-clr-dotkt
         env:
