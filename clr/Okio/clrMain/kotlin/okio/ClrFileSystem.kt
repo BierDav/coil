@@ -15,6 +15,7 @@
  */
 package okio
 
+import okio.Path.Companion.toPath
 import System.IO.Directory as ClrDirectory
 import System.IO.File as ClrFile
 import System.IO.FileAccess
@@ -66,7 +67,7 @@ internal object ClrFileSystem : FileSystem() {
     if (!ClrDirectory.Exists(p)) return null
     val result = mutableListOf<Path>()
     for (entry in ClrDirectory.GetFileSystemEntries(p)) {
-      result += dir / System.IO.Path.GetFileName(entry)
+      result += dir / System.IO.Path.GetFileName(entry)!!
     }
     result.sort()
     return result
