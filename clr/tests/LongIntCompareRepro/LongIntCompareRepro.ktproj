@@ -1,0 +1,6 @@
+<Project Sdk="DotKt.Sdk">
+  <!-- Minimal repro for the InvalidCastException in okio's commonReadUtf8 (docs/clr-notes.md). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+</Project>
