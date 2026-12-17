@@ -43,8 +43,13 @@ jobs:
         run: dotnet build Coil/Coil.ktproj -c Release -p:DotKtXVersionSuffix=$SUFFIX 2>&1 | tee ../coil-build.log; exit ${PIPESTATUS[0]}
       - name: Smoke test (Okio + coil caches at runtime)
         working-directory: clr
-        run: dotnet run --project tests/CoilSmoke/CoilSmoke.ktproj -c Release 2>&1 | tee ../coil-smoke.log; exit ${PIPESTATUS[0]}
-        continue-on-error: true
+        run: |
+          set +e
+          dotnet run --project tests/CoilSmoke/CoilSmoke.ktproj -c Release 2>&1 | tee ../coil-smoke.log
+          status=${PIPESTATUS[0]}
+          echo "::notice title=coil-smoke exit $status::$(grep -E '^(ok |coil-smoke)' ../coil-smoke.log | tr '\n' ';' | tail -c 900)"
+          [ $status -ne 0 ] && echo "::error title=coil-smoke failed::$(grep -vE '^(ok |  )' ../coil-smoke.log | tail -n 15 | tr '\n' ' ' | tail -c 900)"
+          exit $status
       - name: Pack
         working-directory: clr
         run: |
