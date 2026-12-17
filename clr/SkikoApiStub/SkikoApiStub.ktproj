@@ -1,0 +1,12 @@
+<Project Sdk="DotKt.Sdk">
+  <!-- COMPILE-ONLY PLACEHOLDER. The subset of skiko's org.jetbrains.skia API that coil uses, with the
+       same signatures, so coil builds before the real DotKtX.JetBrains.Skiko (workstream skiko-kotlin,
+       BierDav/dotktx.compose branch clr/compose-ui) exists. Every body throws. Build with
+       -p:DotKtXSkikoProject=<path to the real Skiko .ktproj> to use the real port instead. -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>$(DotKtXSkikoName)</AssemblyName>
+    <PackageId>$(DotKtXSkikoName)</PackageId>
+    <Version>0.0.0-stub</Version>
+  </PropertyGroup>
+</Project>
