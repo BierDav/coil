@@ -102,7 +102,7 @@ System.InvalidCastException: Unable to cast object of type 'System.Int64' to typ
 ```
 
 Line 817 is `if (s.pos + byteCount > s.limit)`: `Int + Long` gives a `Long`, compared with an `Int`
-through `Long.compareTo(Int)`. Suspected minimal repro (not yet run standalone):
+through `Long.compareTo(Int)`. Minimal repro, confirmed in CI run 50066483854 (`clr/tests/LongIntCompareRepro`, throws at `MainKt.gt(Int32, Int64, Int32)`):
 
 ```kotlin
 fun gt(pos: Int, count: Long, limit: Int): Boolean = pos + count > limit
