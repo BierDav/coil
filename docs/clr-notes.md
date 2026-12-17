@@ -86,6 +86,32 @@ directories, so the host should either
 - pass `diskCache { DiskCache.Builder().directory(appData.toPath() / "coil3_disk_cache").build() }`
   to its `ImageLoader`.
 
+## Runtime status (smoke test)
+
+`clr/tests/CoilSmoke` (run in CI, result as a check annotation) exercises Okio buffers and hashes,
+the System.IO `FileSystem`, coil's `DiskCache` and `MemoryCache`. As of CI run 50065377303 it
+**builds and starts, but crashes in the first read** (DotKt bug below), so nothing past
+`Buffer.writeUtf8`/`writeInt` is verified at runtime yet.
+
+### DotKt runtime bug: `Long` compared with `Int` throws InvalidCastException
+
+```
+System.InvalidCastException: Unable to cast object of type 'System.Int64' to type 'System.Int32'.
+  at okio.internal.BufferKt.commonReadUtf8(Buffer __self, Int64 byteCount) in okio/internal/Buffer.kt:line 817
+  at okio.Buffer.readUtf8(Int64 byteCount)
+```
+
+Line 817 is `if (s.pos + byteCount > s.limit)`: `Int + Long` gives a `Long`, compared with an `Int`
+through `Long.compareTo(Int)`. Suspected minimal repro (not yet run standalone):
+
+```kotlin
+fun gt(pos: Int, count: Long, limit: Int): Boolean = pos + count > limit
+fun main() { println(gt(0, 9L, 13)) }   // expected false; DotKt 0.9.37: InvalidCastException
+```
+
+Okio and coil use this mixed-width comparison pattern widely, so it has to be fixed in DotKt (bir2cir
+lowering of mixed `Long`/`Int` `compareTo`) rather than worked around in sources.
+
 ## DotKt observations
 
 ### bir2cir: constructor reference to an inner class implementing a generic interface by delegation
