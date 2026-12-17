@@ -47,8 +47,8 @@ jobs:
           set +e
           dotnet run --project tests/CoilSmoke/CoilSmoke.ktproj -c Release 2>&1 | tee ../coil-smoke.log
           status=${PIPESTATUS[0]}
-          echo "::notice title=coil-smoke exit $status::$(grep -E '^(ok |coil-smoke)' ../coil-smoke.log | tr '\n' ';' | tail -c 900)"
-          [ $status -ne 0 ] && echo "::error title=coil-smoke failed::$(grep -vE '^(ok |  )' ../coil-smoke.log | tail -n 15 | tr '\n' ' ' | tail -c 900)"
+          echo "::warning title=coil-smoke exit $status::progress: $(grep -E '^(ok |step |coil-smoke)' ../coil-smoke.log | tr '\n' ';' | tail -c 900)"
+          [ $status -ne 0 ] && echo "::error title=coil-smoke failed::$(grep -A 25 'Unhandled exception' ../coil-smoke.log | tr '\n' ' ' | tr -s ' ' | head -c 3800)"
           exit $status
       - name: Pack
         working-directory: clr

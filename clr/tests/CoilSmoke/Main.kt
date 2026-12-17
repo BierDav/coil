@@ -15,7 +15,13 @@ private fun expect(name: String, actual: Any?, expected: Any?) {
 
 fun main() {
     // Okio buffers and hashes (common code + nonJvm/hashFunctions actuals).
-    val buffer = Buffer().writeUtf8("hello, ").writeUtf8("tv").writeInt(42)
+    println("step buffer")
+    val buffer = Buffer()
+    println("step writeUtf8")
+    buffer.writeUtf8("hello, ").writeUtf8("tv")
+    println("step writeInt")
+    buffer.writeInt(42)
+    println("step size=${buffer.size}")
     expect("buffer utf8", buffer.readUtf8(9), "hello, tv")
     expect("buffer int", buffer.readInt(), 42)
     expect("sha256", "hello".encodeUtf8().sha256().hex(), "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824")
