@@ -16,6 +16,7 @@
 package okio
 
 import kotlin.contracts.InvocationKind
+import okio.Path.Companion.toPath
 import kotlin.contracts.contract
 import okio.internal.commonCopy
 import okio.internal.commonCreateDirectories
