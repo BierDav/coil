@@ -12,7 +12,7 @@ names `DotKtX.<root package in PascalCase>`. Everything lives in `clr/`; CI is
 | `clr/Okio` | square/okio `parent-3.18.2`, module `okio` | `DotKtX.Okio` | yes |
 | `clr/CoilCore` | `coil-core` | `DotKtX.Coil3` | yes |
 | `clr/CoilNetworkCore` | `coil-network-core` | `DotKtX.Coil3.Network` | yes |
-| `clr/Coil` | `coil` (singleton loader) | `DotKtX.Coil3.Singleton` | not yet |
+| `clr/Coil` | `coil` (singleton loader) | `DotKtX.Coil3.Singleton` | yes |
 | `clr/CoilComposeCore` | `coil-compose-core` | `DotKtX.Coil3.Compose.Core` | needs Compose UI/foundation on the CLR |
 | `clr/CoilCompose` | `coil-compose` | `DotKtX.Coil3.Compose` | needs Compose UI/foundation on the CLR |
 | `clr/CoilNetworkKtor3` | `coil-network-ktor3` | `DotKtX.Coil3.Network.Ktor3` | needs ktor-client-core + kotlinx-io-okio on the CLR |
@@ -87,6 +87,31 @@ directories, so the host should either
   to its `ImageLoader`.
 
 ## DotKt observations
+
+### bir2cir: constructor reference to an inner class implementing a generic interface by delegation
+
+DotKt 0.9.37's frontend accepts coil-core, but bir2cir stops on
+`nonJvmCommonMain/coil3/util/collections.nonJvmCommon.kt`:
+
+```
+bir2cir: local inner construction 'coil3.util.LruMutableMap.MutableEntry' has no exact existential
+owner 'kotlin.collections.MutableMap.MutableEntry<*>'
+```
+
+Minimal shape (untested as a standalone repro):
+
+```kotlin
+private class Outer<K : Any, V : Any>(private val d: MutableMap<K, V>) : MutableMap<K, V> by d {
+    override val entries: MutableSet<MutableMap.MutableEntry<K, V>>
+        get() = d.entries.mapTo(mutableSetOf(), ::Entry)
+    private inner class Entry(private val e: MutableMap.MutableEntry<K, V>) :
+        MutableMap.MutableEntry<K, V> by e
+}
+```
+
+Workaround: `clr/CoilCore/clrMain/kotlin/coil3/util/collections.clr.kt`, a copy of the file in which
+the entry is a nested class `LruMutableEntry` that takes the outer map, built with a lambda. The upstream
+file is excluded from the glob.
 
 - `okio.Path.Companion.toPath` must be imported explicitly inside package `okio` (same as on other
   targets; not a DotKt issue).
