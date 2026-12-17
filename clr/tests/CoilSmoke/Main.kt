@@ -6,6 +6,7 @@ import okio.ByteString.Companion.encodeUtf8
 import okio.FileSystem
 import okio.SYSTEM
 import okio.Path.Companion.toPath
+import okio.use
 
 private fun expect(name: String, actual: Any?, expected: Any?) {
     check(actual == expected) { "$name: expected <$expected> but was <$actual>" }
