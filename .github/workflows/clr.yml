@@ -41,6 +41,10 @@ jobs:
       - name: Build DotKtX.Coil3.Singleton (coil)
         working-directory: clr
         run: dotnet build Coil/Coil.ktproj -c Release -p:DotKtXVersionSuffix=$SUFFIX 2>&1 | tee ../coil-build.log; exit ${PIPESTATUS[0]}
+      - name: Smoke test (Okio + coil caches at runtime)
+        working-directory: clr
+        run: dotnet run --project tests/CoilSmoke/CoilSmoke.ktproj -c Release 2>&1 | tee ../coil-smoke.log; exit ${PIPESTATUS[0]}
+        continue-on-error: true
       - name: Pack
         working-directory: clr
         run: |
