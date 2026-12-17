@@ -14,7 +14,7 @@
   <ItemGroup>
     <!-- okio/src/commonMain + okio/src/systemFileSystemMain from square/okio tag parent-3.18.2, unchanged. -->
     <DotKtCommon Include="commonMain/**/*.kt" />
-    <!-- CLR fragment (default **/*.kt glob): copies of nonJvmMain, nonAppleMain, hashFunctions,
+    <!-- CLR fragment (default **/*.kt glob): copies of nonJvmMain, nonJsMain, nonAppleMain, hashFunctions,
          nativeMain/FileSystem.kt, plus ClrFileSystem. -->
   </ItemGroup>
 </Project>
