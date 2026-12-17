@@ -1,0 +1,30 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>$(DotKtXCoilNetworkKtor3Name)</AssemblyName>
+    <PackageId>$(DotKtXCoilNetworkKtor3Name)</PackageId>
+    <IsPackable>true</IsPackable>
+    <Version>$(DotKtXCoilVersion)$(DotKtXVersionSuffix)+coil-3.7.0</Version>
+    <Authors>Coil Contributors</Authors>
+    <Description>CLR port of coil-network-ktor3 3.7.0 for DotKt.</Description>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <DotKtKotcOptions>-Xexpect-actual-classes -opt-in=kotlin.contracts.ExperimentalContracts -opt-in=kotlin.ExperimentalMultiplatform -opt-in=coil3.annotation.InternalCoilApi -opt-in=coil3.annotation.ExperimentalCoilApi -opt-in=coil3.annotation.DelicateCoilApi</DotKtKotcOptions>
+    <_CoilSrc>$(CoilRoot)coil-network-ktor3/src/</_CoilSrc>
+  </PropertyGroup>
+  <!-- Needs -p:DotKtXKtorClientCoreProject=... -p:DotKtXKotlinxIoOkioProject=... -->
+  <ItemGroup>
+    <DotKtCommon Include="$(_CoilSrc)commonMain/kotlin/**/*.kt" />
+    <KotlinCompile Include="$(_CoilSrc)commonMain/kotlin/**/*.kt" />
+    <KotlinCompile Include="$(_CoilSrc)nonJvmCommonMain/kotlin/**/*.kt" />
+    <!-- nativeMain only registers the fetcher through Kotlin/Native's @EagerInitialization, which the CLR
+         lacks: add KtorNetworkFetcherFactory() to the ImageLoader's components explicitly. -->
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../CoilNetworkCore/CoilNetworkCore.ktproj" />
+    <!-- ktor-client-core 3.x and kotlinx-io-okio on the CLR (workstream ktor, BierDav/ktor). -->
+    <ProjectReference Include="$(DotKtXKtorClientCoreProject)" />
+    <ProjectReference Include="$(DotKtXKotlinxIoOkioProject)" />
+    <None Include="../../LICENSE.txt" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>

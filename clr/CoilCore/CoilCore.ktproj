@@ -1,0 +1,36 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>$(DotKtXCoilCoreName)</AssemblyName>
+    <PackageId>$(DotKtXCoilCoreName)</PackageId>
+    <IsPackable>true</IsPackable>
+    <Version>$(DotKtXCoilVersion)$(DotKtXVersionSuffix)+coil-3.7.0</Version>
+    <Authors>Coil Contributors</Authors>
+    <Description>CLR port of coil-core 3.7.0 (commonMain unchanged, nonAndroid/skiko actuals) for DotKt.</Description>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <DotKtKotcOptions>-Xexpect-actual-classes -opt-in=kotlin.contracts.ExperimentalContracts -opt-in=kotlin.ExperimentalMultiplatform -opt-in=coil3.annotation.InternalCoilApi -opt-in=coil3.annotation.ExperimentalCoilApi -opt-in=coil3.annotation.DelicateCoilApi</DotKtKotcOptions>
+    <_CoilSrc>$(CoilRoot)coil-core/src/</_CoilSrc>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Common fragment: coil-core/src/commonMain, unchanged. -->
+    <DotKtCommon Include="$(_CoilSrc)commonMain/kotlin/**/*.kt" />
+    <KotlinCompile Include="$(_CoilSrc)commonMain/kotlin/**/*.kt" />
+    <!-- CLR fragment: the upstream intermediate source sets a Linux/Native target would see, unchanged,
+         plus clrMain (default glob) for the Native-only actuals. SkiaImageDecoder.kt declares an
+         intermediate `expect`, which the flat DotKt split cannot take; clrMain has a merged copy. -->
+    <KotlinCompile Include="$(_CoilSrc)nonAndroidMain/kotlin/**/*.kt" Exclude="$(_CoilSrc)nonAndroidMain/kotlin/coil3/decode/SkiaImageDecoder.kt" />
+    <KotlinCompile Include="$(_CoilSrc)nonJvmCommonMain/kotlin/**/*.kt" Exclude="$(_CoilSrc)nonJvmCommonMain/kotlin/coil3/util/collections.nonJvmCommon.kt" />
+    <KotlinCompile Include="$(_CoilSrc)nonJsCommonMain/kotlin/**/*.kt" />
+    <KotlinCompile Include="$(_CoilSrc)nonAppleMain/kotlin/**/*.kt" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Okio/Okio.ktproj" />
+    <ProjectReference Include="$(DotKtXSkikoProject)" Condition="'$(DotKtXSkikoProject)' != ''" />
+    <ProjectReference Include="../SkikoApiStub/SkikoApiStub.ktproj" Condition="'$(DotKtXSkikoProject)' == ''" />
+    <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
+    <PackageReference Include="DotKtX.AtomicFU" Version="$(DotKtXAtomicFUVersion)" />
+    <None Include="../../LICENSE.txt" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>
