@@ -25,7 +25,7 @@
     <DotKtXAtomicFUVersion>[0.9.21]</DotKtXAtomicFUVersion>
     <DotKtXCoroutinesVersion>[0.9.19]</DotKtXCoroutinesVersion>
 
-    <!-- skiko and Compose UI from BierDav/dotktx.compose, release ci-clr-compose-ui: scripts/fetch-compose.sh. -->
+    <!-- skiko and Compose UI from BierDav/dotktx.compose, release ci-clr-compose-ui-88: scripts/fetch-compose.sh. -->
     <DotKtXComposeUiVersion Condition="'$(DotKtXComposeUiVersion)' == ''">0.2.0-bierdav.*</DotKtXComposeUiVersion>
     <!-- ktor from BierDav/ktor, release ci-clr-dotkt, by the same script. -->
     <DotKtXKtorVersion Condition="'$(DotKtXKtorVersion)' == ''">3.6.2-clr.*</DotKtXKtorVersion>
