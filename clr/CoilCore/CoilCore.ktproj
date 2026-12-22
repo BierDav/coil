@@ -20,7 +20,7 @@
          plus clrMain (default glob) for the Native-only actuals. SkiaImageDecoder.kt declares an
          intermediate `expect`, which the flat DotKt split cannot take; clrMain has a merged copy. -->
     <KotlinCompile Include="$(_CoilSrc)nonAndroidMain/kotlin/**/*.kt" Exclude="$(_CoilSrc)nonAndroidMain/kotlin/coil3/decode/SkiaImageDecoder.kt" />
-    <KotlinCompile Include="$(_CoilSrc)nonJvmCommonMain/kotlin/**/*.kt" Exclude="$(_CoilSrc)nonJvmCommonMain/kotlin/coil3/util/collections.nonJvmCommon.kt" />
+    <KotlinCompile Include="$(_CoilSrc)nonJvmCommonMain/kotlin/**/*.kt" />
     <KotlinCompile Include="$(_CoilSrc)nonJsCommonMain/kotlin/**/*.kt" />
     <KotlinCompile Include="$(_CoilSrc)nonAppleMain/kotlin/**/*.kt" />
   </ItemGroup>

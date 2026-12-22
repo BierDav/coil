@@ -22,8 +22,8 @@
     <DotKtXCoilVersion>0.1.0</DotKtXCoilVersion>
     <DotKtXOkioVersion>0.1.0</DotKtXOkioVersion>
     <DotKtXVersionSuffix Condition="'$(DotKtXVersionSuffix)' == ''"></DotKtXVersionSuffix>
-    <DotKtXAtomicFUVersion>[0.9.17]</DotKtXAtomicFUVersion>
-    <DotKtXCoroutinesVersion>[0.9.16]</DotKtXCoroutinesVersion>
+    <DotKtXAtomicFUVersion>[0.9.21]</DotKtXAtomicFUVersion>
+    <DotKtXCoroutinesVersion>[0.9.19]</DotKtXCoroutinesVersion>
 
     <!-- Upstream coil sources live in the repository root, one level up. -->
     <CoilRoot>$(MSBuildThisFileDirectory)../</CoilRoot>

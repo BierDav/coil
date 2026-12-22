@@ -28,8 +28,8 @@ import System.IO.SeekOrigin
  * CLR replacement for okio's `PosixFileSystem` (nativeMain), on top of `System.IO`.
  *
  * Written for DotKt: no POSIX cinterop exists on the CLR, so the host file system is
- * `System.IO.File`/`Directory`/`FileStream`. Byte transfer goes through `ReadByte`/`WriteByte` to
- * avoid depending on how Kotlin `ByteArray` maps onto CLR `byte[]` (see docs/clr-notes.md).
+ * `System.IO.File`/`Directory`/`FileStream`. A Kotlin `ByteArray` is
+ * an `sbyte[]` on the CLR; `asUByteArray()` views the same storage as the `byte[]` that streams take.
  */
 internal object ClrFileSystem : FileSystem() {
   override fun canonicalize(path: Path): Path {
@@ -158,21 +158,13 @@ internal class ClrFileHandle(
 
   override fun protectedRead(fileOffset: Long, array: ByteArray, arrayOffset: Int, byteCount: Int): Int {
     stream.Seek(fileOffset, SeekOrigin.Begin)
-    var read = 0
-    while (read < byteCount) {
-      val b = stream.ReadByte()
-      if (b < 0) break
-      array[arrayOffset + read] = b.toByte()
-      read++
-    }
+    val read = stream.Read(array.asUByteArray(), arrayOffset, byteCount)
     return if (read == 0 && byteCount > 0) -1 else read
   }
 
   override fun protectedWrite(fileOffset: Long, array: ByteArray, arrayOffset: Int, byteCount: Int) {
     stream.Seek(fileOffset, SeekOrigin.Begin)
-    for (i in 0 until byteCount) {
-      stream.WriteByte(array[arrayOffset + i].toUByte())
-    }
+    stream.Write(array.asUByteArray(), arrayOffset, byteCount)
   }
 
   override fun protectedFlush() {
