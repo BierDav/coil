@@ -29,15 +29,10 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "10.0.x"
-      - name: DotKt repro (Long compared with Int)
-        working-directory: clr
-        continue-on-error: true
-        run: |
-          set +e
-          dotnet run --project tests/LongIntCompareRepro/LongIntCompareRepro.ktproj -c Release > ../repro.log 2>&1
-          status=$?
-          echo "::warning title=long-int-repro exit $status::$(grep -E 'gt=|Exception|   at ' ../repro.log | head -6 | tr '\n' ' ')"
-          exit $status
+      - uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('clr/**/*.ktproj', 'clr/*.props', 'clr/global.json') }}
       - name: Build DotKtX.Okio
         working-directory: clr
         run: dotnet build Okio/Okio.ktproj -c Release -p:DotKtXVersionSuffix=$SUFFIX 2>&1 | tee ../okio-build.log; exit ${PIPESTATUS[0]}

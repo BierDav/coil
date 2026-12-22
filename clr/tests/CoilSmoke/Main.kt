@@ -38,6 +38,11 @@ fun main() {
     expect("file size", fs.metadata(file).size, 10L)
     fs.appendingSink(file).use { sink -> Buffer().writeUtf8("ab").also { sink.write(it, it.size) } }
     expect("file append", fs.read(file) { readUtf8() }, "0123456789ab")
+    // Larger than one Okio segment, with every byte value (signed/unsigned array views).
+    val binary = ByteArray(100_000) { it.toByte() }
+    fs.write(root / "bin") { write(binary) }
+    expect("binary round trip", fs.read(root / "bin") { readByteArray() }.contentEquals(binary), true)
+    fs.delete(root / "bin")
     fs.atomicMove(file, root / "b.txt")
     expect("list", fs.list(root).map { it.name }, listOf("b.txt"))
     expect("path", ("/data/app" .toPath() / "cache").toString(), "/data/app/cache")
