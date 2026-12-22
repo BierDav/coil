@@ -30,6 +30,13 @@ identity   `===` or `!==` where a side is a nullable enum, number, Boolean or Ch
            Only enums that DotKt turns into .NET enums: without constructor parameters, members or interfaces. Comparing with
            null is right. The same goes for compareAndSet on an AtomicReference or atomicfu's AtomicRef that holds such a
            value: it always fails, and `update` never ends. Use an AtomicInt with the ordinal. `look`: a generic `===`, wrong if the type argument is such a type. Not found: Any === Any.
+result     In a suspend lambda whose result is directly `x()` or `x.p`, declared with a nullable type parameter as type (`T?`), the
+           result is cast to the return type of the function around the lambda, or it crashes on null if only that type is not
+           nullable: `fun f() = scope.async { list.firstOrNull { .. } }`, `withContext(io) { query.awaitOrNull() } != null`.
+           Harmless if the function returns Unit, Any or the same type, and in an initializer. Put the value in a val first,
+           `val r: String? = x(); r`; if its own type is a type parameter, move the lambda to a suspend function that returns T?.
+reference  A reference to an ordinary function where a suspend function is expected: `map(::f)`, `onEach(x::f)`,
+           `combine(a, b, ::Pair)`: NotImplementedError when called. Pass a lambda. A reference to a suspend function is right.
 sam        A function value or reference passed where a fun interface is expected: InvalidCastException or EntryPointNotFoundException, or an error of
            bir2cir when the interface is in another assembly. Pass a lambda that calls it: `{ handler(it) }`.
 """
@@ -162,6 +169,8 @@ def patterns(o,cur):
         for t,a in zip(o['sig'],o['args']):
             if is_function(a) and is_fun_interface(t): bad.add((*at,'sam',str(o.get('method')),str(tname(t))))
             if tname(t) in('kotlin.CharSequence','nullable kotlin.CharSequence') and is_substring(a): bad.add((*at,'substring',str(o.get('method'))))
+    if k in('newClosure','newDelegate') and isinstance(o.get('funcType'),dict) and o['funcType'].get('suspend') is True:
+        bad.add((*at,'reference','for a suspend function'))
     if k=='var' and is_function(o.get('init')) and is_fun_interface(o.get('type')): bad.add((*at,'sam','value',str(tname(o['type']))))
     if k in('setField','setStaticField') and is_function(o.get('value')) and is_fun_interface(field_types.get(o.get('sourceFieldId'))):
         bad.add((*at,'sam','field '+str(o.get('name')),str(tname(field_types[o['sourceFieldId']]))))
@@ -617,6 +626,66 @@ def scan_identity(o,cur):
         if isinstance(v,(dict,list)): scan_identity(v,cur)
     params.update(before)
 
+# ---- result
+def shown(t):
+    if not isinstance(t,dict): return '?'
+    if t.get('t')=='nullable': return shown(t.get('of'))+'?'
+    if t.get('t')=='tv': return f"{t.get('scope')} {t.get('i')}"
+    if t.get('t')!='fqn': return str(t.get('t'))
+    return re.sub(r'`\d+','',t['name'])+('<'+', '.join(map(shown,t['args']))+'>' if t.get('args') else '')
+def bare(t):
+    while isinstance(t,dict) and t.get('t') in('nullable','oblivious'): t=t.get('of')
+    return t
+def nullable_generic(o):
+    """the called function or property if this is a value of type T?, where the declaration says T?; else None"""
+    if not isinstance(o,dict): return None
+    k=str(o.get('k')); t=o.get('ret') if isinstance(o.get('ret'),dict) else o.get('sty') or o.get('type')
+    if k=='callEval' or k=='valueBlock' and not o.get('type'): return nullable_generic(o.get('expr') or o.get('result'))
+    if k=='callInline':
+        n=str(o.get('callee')).rsplit('.',1)[-1]; t=o.get('retType') or {}
+        if t.get('t')=='nullable' and (t.get('of') or {}).get('t')=='tv': return n
+        # `run { x.p }` returns what its lambda returns, if it does so without a try
+        if t.get('t')!='tv' or not any(isinstance(v,dict) and v.get('k')=='functionInvoke' for _,v in results((payload(o) or {}).get('body'))): return None
+        return next(filter(None,(nullable_generic(a.get('result')) for a in o.get('args') or [] if isinstance(a,dict) and a.get('k')=='inlineLambda')),None)
+    if not isinstance(t,dict) or t.get('t')!='nullable' or k in('const','cast'): return None
+    of=t.get('of') or {}; n=str(o.get('method') or o.get('name') or k)
+    if of.get('t')=='tv': return n
+    if k in('local','valueBlock','cond') or not (k.startswith('call') or 'ield' in k or 'rop' in k): return None
+    owner=(o.get('target') or {}).get('ownerType') if isinstance(o.get('target'),dict) else None; owner=owner or o.get('ownerType') or {}
+    given=set(map(shown,(o.get('typeArgs') or [])+(owner.get('args') or [])))
+    if shown(of) in given: return n
+    if shown(t) not in given or n in('withContext','coroutineScope','supervisorScope','withTimeout','await','first','last','single','receive'): return None      # else declared as T or as T?, with a type argument that is nullable itself
+    d=((own_methods.get((o.get('target') or {}).get('declarationId')) or {}).get('ret') or {}).get('t')
+    return n if d=='nullable' else None if d else n+' (if declared T?)'
+def results(o):
+    """the values that a lambda returns, without those of the functions inside it"""
+    if isinstance(o,list):
+        for v in o: yield from results(v)
+    elif isinstance(o,dict) and (o.get('k')=='inlineLambda' or not ('body' in o and 'params' in o)):
+        if o.get('k') in('return','returnExpr'): yield o,o.get('value')
+        for v in o.values():
+            if isinstance(v,(dict,list)): yield from results(v)
+def scan_result(o,cur,around):
+    """around: the return type of the function that contains this code"""
+    if isinstance(o,list):
+        for v in o:
+            cur=span(v,cur) if isinstance(v,dict) else cur
+            scan_result(v,cur,around)
+        return
+    if not isinstance(o,dict): return
+    cur=span(o,cur); k=o.get('k')
+    if 'body' in o and 'params' in o and k in(None,'localFun'): around=o.get('ret')
+    if k=='newSuspendLambda' and isinstance(around,dict) and tname(bare(around)) not in('kotlin.Unit','System.Void','void','kotlin.Any','System.Object','object'):
+        at=cur
+        for r,v in results(o.get('body')):
+            at=span(r,at); n=nullable_generic(v)
+            if not n: continue
+            t=o.get('suspendRet') or {}; a,b=shown(bare(t)),shown(bare(around))
+            if a!=b: (look if '(if' in n else bad).add((str(at[0]),at[1],'result',n,shown(t),'is cast to',shown(around)))
+            elif around.get('t')!='nullable' and is_value(b) is not False and bare(around).get('t')=='fqn': (look if '(if' in n else bad).add((str(at[0]),at[1],'result',n,shown(t),'crashes on null'))
+    for v in o.values():
+        if isinstance(v,(dict,list)): scan_result(v,cur,around)
+
 def place_lambdas(d):
     """gives the lifted functions of lambdas, which have no position, the position where the lambda is"""
     lifted={m['declarationId']:m for _,m in functions(d) if m.get('declarationId') and not m.get('pos')}; todo=[]
@@ -655,7 +724,7 @@ def scan(files):
         references(files[0].parent)
         for _,d in docs: index_inlines(d); index_types(d); place_lambdas(d)
         for f,d in docs:
-            walk(d,(f.name,0),None,None); substring_bindings.clear(); field_types.clear(); collect_fields(d); patterns(d,(f.name,0)); scan_identity(d,(f.name,0))
+            walk(d,(f.name,0),None,None); substring_bindings.clear(); field_types.clear(); collect_fields(d); patterns(d,(f.name,0)); scan_result(d,(f.name,0),None); scan_identity(d,(f.name,0))
             local_functions.clear(); index_locals(d); scan_lost(d,(f.name,0)); scan_moved(f.name,d)
         for h in hits: (bad if h[2]=='direct' or not any('?' in x for x in h[3:5]) and 'withLock' not in str(h) else look).add((*h[:2],'try-loop',*h[3:]))
         bad.update(moved); look.update(reordered); result.append((bad,look,unknown))
