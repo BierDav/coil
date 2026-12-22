@@ -277,7 +277,8 @@ internal class DiskLruCache(
         val entry = lruEntries.getOrPut(key) { Entry(key) }
         when {
             secondSpace != -1 && firstSpace == CLEAN.length && line.startsWith(CLEAN) -> {
-                val parts = line.substring(secondSpace + 1).split(' ')
+                // DotKt 0.9.41 fails on substring(start) as a CharSequence receiver, so the end is explicit.
+                val parts = line.substring(secondSpace + 1, line.length).split(' ')
                 entry.readable = true
                 entry.currentEditor = null
                 entry.setLengths(parts)

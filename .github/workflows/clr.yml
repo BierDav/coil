@@ -20,6 +20,8 @@ jobs:
       DOTNET_NOLOGO: "1"
       DOTNET_CLI_TELEMETRY_OPTOUT: "1"
       SUFFIX: -bierdav.${{ github.run_number }}
+      # Read by MSBuild; clr/scripts/find-dotkt-bugs.py needs JSON.
+      DotKtBirFormat: json
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -45,6 +47,8 @@ jobs:
       - name: Build DotKtX.Coil3.Singleton (coil)
         working-directory: clr
         run: dotnet build Coil/Coil.ktproj -c Release -p:DotKtXVersionSuffix=$SUFFIX 2>&1 | tee ../coil-build.log; exit ${PIPESTATUS[0]}
+      - name: Check for code DotKt miscompiles
+        run: python3 clr/scripts/find-dotkt-bugs.py clr/artifacts/obj
       - name: Smoke test (Okio + coil caches at runtime)
         working-directory: clr
         run: |
