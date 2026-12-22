@@ -1,6 +1,6 @@
 # Coil on the CLR (DotKt): notes
 
-Branch `clr/dotkt` of BierDav/coil builds Coil 3.7.0 for .NET with DotKt (SDK `DotKt.Sdk.Mpp` 0.9.37),
+Branch `clr/dotkt` of BierDav/coil builds Coil 3.7.0 for .NET with DotKt (SDK `DotKt.Sdk.Mpp` 0.9.41),
 following tmyt/dotktx.compose: upstream common sources unchanged, CLR actuals beside them, assembly
 names `DotKtX.<root package in PascalCase>`. Everything lives in `clr/`; CI is
 `.github/workflows/clr.yml`, and packages go to the rolling prerelease `ci-clr-dotkt`.
@@ -58,9 +58,9 @@ Okio's `commonMain` declares `expect` classes whose non-JVM actuals are pure Kot
   - `FileSystem.native.kt`: `SYSTEM = ClrFileSystem`, `SYSTEM_TEMPORARY_DIRECTORY =
     System.IO.Path.GetTempPath()`;
 - `ClrFileSystem.kt` (new) replaces `PosixFileSystem` with `System.IO.File`/`Directory`/`FileStream`.
-  Bytes go through `FileStream.ReadByte`/`WriteByte` for now, to avoid relying on how a Kotlin
-  `ByteArray` maps to a CLR `byte[]`; switch to `Read(byte[], int, int)` once that mapping is
-  confirmed (it matters for the disk cache's throughput).
+  A `ByteArray` is an `sbyte[]`; `asUByteArray()` views the same storage as the `byte[]` that streams take. A
+  stream opened on a `FileHandle` does not close it, so `source`, `sink` and `appendingSink` close the handle right
+  away and Okio releases the file with the stream. Without that, writes stay in the `FileStream` buffer.
 - Not ported: zlib (`GzipSource`, `ZipFileSystem`, `Inflater`/`Deflater`): Coil does not use it.
 - Okio's non-JVM `Lock` is a no-op and `SegmentPool` does not pool, as on Kotlin/Native.
 
@@ -86,58 +86,30 @@ directories, so the host should either
 - pass `diskCache { DiskCache.Builder().directory(appData.toPath() / "coil3_disk_cache").build() }`
   to its `ImageLoader`.
 
-## Runtime status (smoke test)
+## Runtime status
 
-`clr/tests/CoilSmoke` (run in CI, result as a check annotation) exercises Okio buffers and hashes,
-the System.IO `FileSystem`, coil's `DiskCache` and `MemoryCache`. As of CI run 50065377303 it
-**builds and starts, but crashes in the first read** (DotKt bug below), so nothing past
-`Buffer.writeUtf8`/`writeInt` is verified at runtime yet.
+`clr/tests/CoilSmoke` passes in CI. It covers Okio buffers, hashes and files, `DiskCache`, `MemoryCache`, and the whole
+`ImageLoader` pipeline with a fake `NetworkClient` and a decoder that needs no Skia: loads from the network, memory
+and disk cache, HTTP and decoder errors, and 30 loads at once. Decoding real images waits for the skiko port.
 
-### DotKt runtime bug: `Long` compared with `Int` throws InvalidCastException
+## Lines changed because of DotKt 0.9.41
 
-```
-System.InvalidCastException: Unable to cast object of type 'System.Int64' to type 'System.Int32'.
-  at okio.internal.BufferKt.commonReadUtf8(Buffer __self, Int64 byteCount) in okio/internal/Buffer.kt:line 817
-  at okio.Buffer.readUtf8(Int64 byteCount)
-```
+DotKt compiles the first four without an error and gets them wrong at run time. `clr/scripts/find-dotkt-bugs.py` finds
+the first three in the compiler's input, and CI fails on them.
 
-Line 817 is `if (s.pos + byteCount > s.limit)`: `Int + Long` gives a `Long`, compared with an `Int`
-through `Long.compareTo(Int)`. Minimal repro, confirmed in CI run 50066483854 (`clr/tests/LongIntCompareRepro`, throws at `MainKt.gt(Int32, Int64, Int32)`):
+- **`Int + Long` inside a comparison** gets the type of its left operand (`InvalidCastException`). `Long + Int` works.
+  One site: Okio's `internal/Buffer.kt` (`commonReadUtf8`).
+- **`substring(start)` passed directly as a `CharSequence`** (`EntryPointNotFoundException`), as in
+  `line.substring(n).split(' ')`. With an explicit end it works. One site: `DiskLruCache.readJournalLine`, which broke
+  the disk cache after every restart.
+- **A suspend call in a `try` in a loop** runs once. `DeDupeConcurrentRequestStrategy` has that shape, so its `try`
+  moved into a function of its own.
+- **A reference to a private nested class's constructor** (`::RealEditor`) is emitted where the constructor is
+  inaccessible (`MethodAccessException`): `RealDiskCache`, `collections.nonJvmCommon.kt`. Lambdas work.
+- `okio.ArrayIndexOutOfBoundsException` is a typealias, because its parent is the sealed
+  `System.IndexOutOfRangeException` on the CLR (`TypeLoadException`).
 
-```kotlin
-fun gt(pos: Int, count: Long, limit: Int): Boolean = pos + count > limit
-fun main() { println(gt(0, 9L, 13)) }   // expected false; DotKt 0.9.37: InvalidCastException
-```
-
-Okio and coil use this mixed-width comparison pattern widely, so it has to be fixed in DotKt (bir2cir
-lowering of mixed `Long`/`Int` `compareTo`) rather than worked around in sources.
-
-## DotKt observations
-
-### bir2cir: constructor reference to an inner class implementing a generic interface by delegation
-
-DotKt 0.9.37's frontend accepts coil-core, but bir2cir stops on
-`nonJvmCommonMain/coil3/util/collections.nonJvmCommon.kt`:
-
-```
-bir2cir: local inner construction 'coil3.util.LruMutableMap.MutableEntry' has no exact existential
-owner 'kotlin.collections.MutableMap.MutableEntry<*>'
-```
-
-Minimal shape (untested as a standalone repro):
-
-```kotlin
-private class Outer<K : Any, V : Any>(private val d: MutableMap<K, V>) : MutableMap<K, V> by d {
-    override val entries: MutableSet<MutableMap.MutableEntry<K, V>>
-        get() = d.entries.mapTo(mutableSetOf(), ::Entry)
-    private inner class Entry(private val e: MutableMap.MutableEntry<K, V>) :
-        MutableMap.MutableEntry<K, V> by e
-}
-```
-
-Workaround: `clr/CoilCore/clrMain/kotlin/coil3/util/collections.clr.kt`, a copy of the file in which
-the entry is a nested class `LruMutableEntry` that takes the outer map, built with a lambda. The upstream
-file is excluded from the glob.
+## Other observations
 
 - `okio.Path.Companion.toPath` must be imported explicitly inside package `okio` (same as on other
   targets; not a DotKt issue).

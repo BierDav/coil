@@ -58,6 +58,10 @@ jobs:
           echo "::warning title=coil-smoke exit $status::progress: $(grep -E '^(ok |step |coil-smoke)' ../coil-smoke.log | tr '\n' ';' | tail -c 900)"
           [ $status -ne 0 ] && echo "::error title=coil-smoke failed::$(grep -A 25 'Unhandled exception' ../coil-smoke.log | tr '\n' ' ' | tr -s ' ' | head -c 3800)"
           exit $status
+      - uses: actions/upload-artifact@v4
+        with:
+          name: smoke
+          path: clr/artifacts/bin/CoilSmoke/Release/net10.0
       - name: Pack
         working-directory: clr
         run: |
@@ -80,3 +84,25 @@ jobs:
         with:
           name: clr-build-logs
           path: "*.log"
+
+  # The same smoke test as a NativeAOT executable, which is what the TV will run.
+  aot:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: BierDav/dotktx.compose.tizen
+          ref: a1fbd83c8a4b916221a7f137bfd91ef199b86702 # clr/aot
+          path: aot-tools
+          sparse-checkout: samples/kotlin-hello/AotRoots
+      - uses: actions/download-artifact@v4
+        with: { name: smoke, path: smoke }
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - run: clr/scripts/aot-smoke.sh smoke MainKt aot-tools/samples/kotlin-hello/AotRoots/AotRoots.csproj
