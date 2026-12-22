@@ -29,7 +29,7 @@
     <DotKtXComposeUiVersion Condition="'$(DotKtXComposeUiVersion)' == ''">0.2.0-bierdav.*</DotKtXComposeUiVersion>
     <!-- ktor from BierDav/ktor, release ci-clr-dotkt, by the same script. -->
     <DotKtXKtorVersion Condition="'$(DotKtXKtorVersion)' == ''">3.6.2-clr.*</DotKtXKtorVersion>
-    <RestoreAdditionalProjectSources>$(MSBuildThisFileDirectory)artifacts/feed</RestoreAdditionalProjectSources>
+    <RestoreAdditionalProjectSources Condition="Exists('$(MSBuildThisFileDirectory)artifacts/feed')">$(MSBuildThisFileDirectory)artifacts/feed</RestoreAdditionalProjectSources>
 
     <!-- Upstream coil sources live in the repository root, one level up. -->
     <CoilRoot>$(MSBuildThisFileDirectory)../</CoilRoot>

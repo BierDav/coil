@@ -163,13 +163,19 @@ private fun nativeKb(): Long {
     return (resident - System.GC.GetGCMemoryInfo().TotalCommittedBytes) / 1024L
 }
 
-/** Loads [count] posters, each 262 KB as a bitmap, one after the other. In a function of its own, so that no local keeps the last one. */
-private fun loadPosters(loader: ImageLoader, from: Int, count: Int) = runBlocking {
+/**
+ * Loads [count] posters, each 262 KB as a bitmap, one after the other, and returns the most native objects alive at once.
+ * In a function of its own, so that no local keeps the last bitmap.
+ */
+private fun loadPosters(loader: ImageLoader, from: Int, count: Int): Int = runBlocking {
+    var peak = 0
     for (i in from until from + count) {
         val request = ImageRequest.Builder(PlatformContext.INSTANCE).data("https://images.test/large.jpg?$i").size(320, 210).precision(Precision.EXACT).build()
         val result = loader.execute(request)
         if (result is ErrorResult) throw result.throwable
+        peak = maxOf(peak, NativeReleaseQueue.liveCount)
     }
+    peak
 }
 
 /** Nothing closes a decoded bitmap: it has to go with the garbage collection once the memory cache drops it. */
@@ -184,14 +190,15 @@ private fun freeing() {
         collectGarbage()
         val live = NativeReleaseQueue.liveCount
         val kb = nativeKb()
-        loadPosters(loader, 60, 240)
+        val peak = loadPosters(loader, 60, 240) - live
         collectGarbage()
         val moreLive = NativeReleaseQueue.liveCount - live
         val moreKb = nativeKb() - kb
-        // Resident memory says little on a Mac, which compresses and swaps it.
-        val ok = moreLive < 10 && (moreKb < 16_000L || !System.OperatingSystem.IsLinux())
+        // Garbage waits for the next collection, which the runtime starts by itself after about 20 to 50 such bitmaps.
+        // When it does not know their size, all 240 are alive at the end.
+        val ok = moreLive < 10 && moreKb < 16_000L && peak < 120
         check("decoded bitmaps are freed, $cacheKb KB memory cache", ok, true)
-        println("     after 60 and after 300 images: native objects $live, $moreLive more; native memory $moreKb KB more; the 240 bitmaps hold ${240 * 320 * 210 * 4 / 1024} KB")
+        println("     after 60 and after 300 images: native objects $live, $moreLive more, $peak more at the peak; native memory $moreKb KB more; the 240 bitmaps hold ${240 * 320 * 210 * 4 / 1024} KB")
         loader.shutdown()
     }
 }

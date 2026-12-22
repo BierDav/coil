@@ -74,6 +74,15 @@ libskiko for this machine to `artifacts/native`; run it before a local build. An
 libskiko next to its executable. coil-compose needs no `foundation` package, only `foundation-layout`: its one
 `foundation` import was for a KDoc link.
 
+### Memory of decoded bitmaps
+
+Nothing closes a decoded bitmap; it is freed after a garbage collection. The collector sees only the small object that owns
+the pixels, so it let bitmaps that the memory cache had dropped pile up: after 1200 loads with a 32 MB cache all 1200 were
+alive, in 369 MB. So `Bitmap.asImage()` reports their size (`util/bitmapMemory.clr.kt`, `GC.AddMemoryPressure`), and the
+same loads stay at 172 MB. The price is a full collection about every 20 to 100 loaded images. Bitmaps that an app creates
+with skiko or Compose itself are not reported. This is temporary: once the skiko port reports sizes itself, remove it here,
+or bitmaps count twice.
+
 ## Disk cache on a TV
 
 `nonJsCommonMain/coil3/disk/utils.kt` (unchanged) puts the singleton disk cache at
