@@ -77,29 +77,40 @@ libskiko next to its executable. coil-compose needs no `foundation` package, onl
 ### Memory of decoded bitmaps
 
 Nothing closes a decoded bitmap; it is freed after a garbage collection. The collector sees only the small object that owns
-the pixels, so it let bitmaps that the memory cache had dropped pile up: after 1200 loads with a 32 MB cache all 1200 were
-alive, in 369 MB. So `Bitmap.asImage()` reports their size (`util/bitmapMemory.clr.kt`, `GC.AddMemoryPressure`), and the
-same loads stay at 172 MB. The price is a full collection about every 20 to 100 loaded images. Bitmaps that an app creates
-with skiko or Compose itself are not reported. This is temporary: once the skiko port reports sizes itself, remove it here,
-or bitmaps count twice.
+the pixels, so skiko reports their size to it (`GC.AddMemoryPressure`) and starts a collection itself after 8 MB of new
+pixels, at most every 250 ms. That needs `DotKtX.JetBrains.Skiko` 0.2.0-bierdav.84 or newer. **Coil does not report sizes any
+more**; up to 0.1.0-bierdav.21 it did, and with a newer skiko they count twice, which only costs collections (129 instead of
+73 in the test below).
 
-Where the memory goes, for 1200 loads of 1080p JPEGs at 320x210 (262 KB each) with a 32 MB cache, as a NativeAOT executable on
-linux-x64 in CI. Not measured on a TV, and loads ran one after the other.
+1200 loads of 1080p JPEGs at 320x210 (262 KB each) with a 32 MB cache, one after the other, as a NativeAOT executable on
+linux-x64 in CI. Not measured on a TV. In MB, several runs each:
 
-| | MB |
-|---|---|
-| process before the first image | 11 |
-| after one image (Skia, the loader, a .NET heap of 9) | 32 |
-| at the end, collected, freed memory returned: with 145 bitmaps (38 MB) | 68 |
-| highest during the run | 117 to 147 |
+| | highest during the run | at the end, collected, freed memory returned |
+|---|---|---|
+| nobody reports sizes | 369 | |
+| Coil reports them | 117 to 147 | 68 |
+| both report them | 93 to 119 | 64 to 75 |
+| skiko reports them | 77 to 110 | 68 to 82 |
 
-The peak is dropped bitmaps that wait for a collection (up to 221, 58 MB), the buffer for decoding a full 1080p image (8 MB),
-and memory that malloc keeps. The same settings gave 117 to 147 MB in five runs, so smaller differences mean nothing.
+The process has 11 MB before the first image and 32 after one. 145 bitmaps (38 MB) stay in the caches. Equal settings differ
+by 30 MB, because malloc keeps freed memory.
 
-- **Collecting after every 8 MB of new bitmaps** (`GC.Collect(2, GCCollectionMode.Forced, blocking: false)`) lowers the peak to
-  77 MB, in three runs, at the same speed; after every 16 MB, to 106 MB. This belongs in the skiko port, where the sizes are
-  known. An app with a larger .NET heap pays more for each collection.
-- **A cache of 8 MB** instead of 32 saves about 25 MB at rest, and with those collections the peak is 66 MB.
+**Skiko's own collections matter only in an app with a larger .NET heap.** With a small one the runtime collects by itself
+(67 of 73 times). With more, it waits longer, and each collection costs more. One run per line, so read differences below
+about 30 MB or 5 % as noise:
+
+| .NET heap of the app | skiko's setting | highest, MB | collections | CPU time |
+|---|---|---|---|---|
+| 50 MB | off | 168 | 17 | 13.6 s |
+| | 8 MB, 250 ms (default) | 171 | 40 | 15.0 s |
+| | 8 MB, 1000 ms | 152 | 23 | 13.7 s |
+| 100 MB | off | 266 | 9 | 13.8 s |
+| | 8 MB, 250 ms (default) | 209 | 40 | 17.2 s |
+| | 16 MB, 250 ms | 243 | 20 | 15.4 s |
+| | 8 MB, 1000 ms | 236 | 13 | 14.2 s |
+
+- **For a TV, try `NativeReleaseQueue.minPixelCollectIntervalMillis = 1000`**: about half the gain for an eighth of the CPU time.
+- **A cache of 8 MB** instead of 32 saves more than any of these settings: 71 MB at the highest, 44 at the end.
 - `DOTNET_gcConcurrent=0`, `DOTNET_GCConserveMemory=9` and one malloc arena gave no difference beyond the variation.
   Making malloc return large blocks at once (`MALLOC_MMAP_THRESHOLD_`) cost 4 ms per image.
 - **Do not close bitmaps that the cache drops.** Coil moves them to its weak cache and may hand them out again, and painters
