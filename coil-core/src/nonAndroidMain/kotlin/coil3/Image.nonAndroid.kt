@@ -1,7 +1,6 @@
 package coil3
 
 import coil3.annotation.Poko
-import coil3.util.reportMemory
 import kotlin.jvm.JvmOverloads
 import org.jetbrains.skia.ColorAlphaType
 import org.jetbrains.skia.ColorInfo
@@ -15,8 +14,6 @@ actual typealias Canvas = org.jetbrains.skia.Canvas
 
 @JvmOverloads
 actual fun Bitmap.asImage(shareable: Boolean): BitmapImage {
-    // CLR: the garbage collector does not see native memory (docs/clr-notes.md).
-    reportMemory()
     return BitmapImage(this, shareable)
 }
 
