@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Downloads the packages of BierDav/dotktx.compose (skiko, Compose UI; release ci-clr-compose-ui) to artifacts/feed, and
+# Downloads the packages of BierDav/dotktx.compose (skiko, Compose UI; release ci-clr-compose-ui) and BierDav/ktor
+# (release ci-clr-dotkt) to artifacts/feed, and
 # libskiko for this machine to artifacts/native, from where the tests copy it. Needs gh.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -11,5 +12,6 @@ case "$(uname -s)-$(uname -m)" in
 esac
 gh release download ci-clr-compose-ui -R BierDav/dotktx.compose -D artifacts/feed --clobber -p 'DotKtX.*.nupkg' &
 gh release download ci-clr-native-desktop -R BierDav/skiko -p "$native" -O "artifacts/native/$local" --clobber &
-wait -n && wait -n
+gh release download ci-clr-dotkt -R BierDav/ktor -D artifacts/feed --clobber -p 'DotKtX.*.nupkg' &
+wait -n && wait -n && wait -n
 ls artifacts/feed | grep Skiko; ls -l artifacts/native

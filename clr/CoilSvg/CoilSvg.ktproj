@@ -1,0 +1,29 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>$(DotKtXCoilSvgName)</AssemblyName>
+    <PackageId>$(DotKtXCoilSvgName)</PackageId>
+    <IsPackable>true</IsPackable>
+    <Version>$(DotKtXCoilVersion)$(DotKtXVersionSuffix)+coil-3.7.0</Version>
+    <Authors>Coil Contributors</Authors>
+    <Description>CLR port of coil-svg 3.7.0 for DotKt.</Description>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <DotKtKotcOptions>-Xexpect-actual-classes -opt-in=kotlin.contracts.ExperimentalContracts -opt-in=kotlin.ExperimentalMultiplatform -opt-in=coil3.annotation.InternalCoilApi -opt-in=coil3.annotation.ExperimentalCoilApi -opt-in=coil3.annotation.DelicateCoilApi</DotKtKotcOptions>
+    <_CoilSrc>$(CoilRoot)coil-svg/src/</_CoilSrc>
+  </PropertyGroup>
+  <ItemGroup>
+    <DotKtCommon Include="$(_CoilSrc)commonMain/kotlin/**/*.kt" />
+    <KotlinCompile Include="$(_CoilSrc)commonMain/kotlin/**/*.kt" />
+    <KotlinCompile Include="$(_CoilSrc)nonAndroidMain/kotlin/**/*.kt" />
+    <KotlinCompile Include="$(_CoilSrc)nonJvmCommonMain/kotlin/**/*.kt" />
+    <!-- Not registered by itself: add SvgDecoder.Factory() to the ImageLoader's components. -->
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../CoilCore/CoilCore.ktproj" />
+    <ProjectReference Include="../Okio/Okio.ktproj" />
+    <PackageReference Include="DotKtX.JetBrains.Skiko" Version="$(DotKtXComposeUiVersion)" />
+    <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
+    <None Include="../../LICENSE.txt" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>

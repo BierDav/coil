@@ -27,4 +27,25 @@ class SvgImage(
     override fun draw(canvas: Canvas) {
         svg.render(canvas)
     }
+
+    // DotKt: written out, as the Poko compiler plugin does not run (clr/scripts/expand-poko.py).
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        return other is SvgImage &&
+            svg == other.svg &&
+            width == other.width &&
+            height == other.height
+    }
+
+    override fun hashCode(): Int {
+        var result = svg.hashCode()
+        result = 31 * result + width.hashCode()
+        result = 31 * result + height.hashCode()
+        return result
+    }
+
+    override fun toString(): String = "SvgImage(" +
+        "svg=$svg, " +
+        "width=$width, " +
+        "height=$height)"
 }

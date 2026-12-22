@@ -35,7 +35,7 @@ jobs:
         with:
           path: ~/.nuget/packages
           key: nuget-${{ runner.os }}-${{ hashFiles('clr/**/*.ktproj', 'clr/*.props', 'clr/global.json') }}
-      - name: Download skiko and Compose UI
+      - name: Download skiko, Compose UI and ktor
         env:
           GH_TOKEN: ${{ github.token }}
         run: clr/scripts/fetch-compose.sh
@@ -54,6 +54,10 @@ jobs:
       - name: Build DotKtX.Coil3.Compose (coil-compose-core, coil-compose)
         working-directory: clr
         run: dotnet build CoilCompose/CoilCompose.ktproj -c Release -p:DotKtXVersionSuffix=$SUFFIX 2>&1 | tee ../coil-compose-build.log; exit ${PIPESTATUS[0]}
+      - name: Build DotKtX.Coil3.Network.Ktor3 and DotKtX.Coil3.Svg
+        working-directory: clr
+        run: |
+          for p in CoilNetworkKtor3 CoilSvg; do dotnet build $p/$p.ktproj -c Release -p:DotKtXVersionSuffix=$SUFFIX || exit 1; done 2>&1 | tee ../coil-ktor3-svg-build.log; exit ${PIPESTATUS[0]}
       - name: Check for code DotKt miscompiles
         run: python3 clr/scripts/find-dotkt-bugs.py clr/artifacts/obj
       - name: Smoke test (Okio + coil caches at runtime)
@@ -84,6 +88,8 @@ jobs:
           dotnet pack Coil/Coil.ktproj -c Release --no-build -p:DotKtXVersionSuffix=$SUFFIX
           dotnet pack CoilComposeCore/CoilComposeCore.ktproj -c Release --no-build -p:DotKtXVersionSuffix=$SUFFIX
           dotnet pack CoilCompose/CoilCompose.ktproj -c Release --no-build -p:DotKtXVersionSuffix=$SUFFIX
+          dotnet pack CoilNetworkKtor3/CoilNetworkKtor3.ktproj -c Release --no-build -p:DotKtXVersionSuffix=$SUFFIX
+          dotnet pack CoilSvg/CoilSvg.ktproj -c Release --no-build -p:DotKtXVersionSuffix=$SUFFIX
           ls -la artifacts/packages
       - name: Publish to release ci-clr-dotkt
         env:
