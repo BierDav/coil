@@ -83,6 +83,29 @@ same loads stay at 172 MB. The price is a full collection about every 20 to 100 
 with skiko or Compose itself are not reported. This is temporary: once the skiko port reports sizes itself, remove it here,
 or bitmaps count twice.
 
+Where the memory goes, for 1200 loads of 1080p JPEGs at 320x210 (262 KB each) with a 32 MB cache, as a NativeAOT executable on
+linux-x64 in CI. Not measured on a TV, and loads ran one after the other.
+
+| | MB |
+|---|---|
+| process before the first image | 11 |
+| after one image (Skia, the loader, a .NET heap of 9) | 32 |
+| at the end, collected, freed memory returned: with 145 bitmaps (38 MB) | 68 |
+| highest during the run | 117 to 147 |
+
+The peak is dropped bitmaps that wait for a collection (up to 221, 58 MB), the buffer for decoding a full 1080p image (8 MB),
+and memory that malloc keeps. The same settings gave 117 to 147 MB in five runs, so smaller differences mean nothing.
+
+- **Collecting after every 8 MB of new bitmaps** (`GC.Collect(2, GCCollectionMode.Forced, blocking: false)`) lowers the peak to
+  77 MB, in three runs, at the same speed; after every 16 MB, to 106 MB. This belongs in the skiko port, where the sizes are
+  known. An app with a larger .NET heap pays more for each collection.
+- **A cache of 8 MB** instead of 32 saves about 25 MB at rest, and with those collections the peak is 66 MB.
+- `DOTNET_gcConcurrent=0`, `DOTNET_GCConserveMemory=9` and one malloc arena gave no difference beyond the variation.
+  Making malloc return large blocks at once (`MALLOC_MMAP_THRESHOLD_`) cost 4 ms per image.
+- **Do not close bitmaps that the cache drops.** Coil moves them to its weak cache and may hand them out again, and painters
+  may still draw them. Nothing counts these users.
+- **Set the cache size in the app.** Coil's default is 15 % of an assumed 512 MB, 77 MB.
+
 ## Disk cache on a TV
 
 `nonJsCommonMain/coil3/disk/utils.kt` (unchanged) puts the singleton disk cache at
