@@ -75,6 +75,8 @@ jobs:
           sudo apt-get install -y -q libegl1 libgl1 libfontconfig1 >/dev/null
           dotnet build tests/ImageSmoke/ImageSmoke.ktproj -c Release 2>&1 | tee ../image-smoke-build.log | tail -5; [ ${PIPESTATUS[0]} -eq 0 ]
           timeout 300 dotnet artifacts/bin/ImageSmoke/Release/net10.0/ImageSmoke.dll
+      - name: Verify the compiled code
+        run: python3 clr/scripts/check-il.py clr/artifacts/bin/ImageSmoke/Release/net10.0/DotKtX.{Okio,Coil3}*.dll
       - uses: actions/upload-artifact@v4
         with:
           name: smoke
