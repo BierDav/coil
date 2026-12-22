@@ -13,10 +13,9 @@ names `DotKtX.<root package in PascalCase>`. Everything lives in `clr/`; CI is
 | `clr/CoilCore` | `coil-core` | `DotKtX.Coil3` | yes |
 | `clr/CoilNetworkCore` | `coil-network-core` | `DotKtX.Coil3.Network` | yes |
 | `clr/Coil` | `coil` (singleton loader) | `DotKtX.Coil3.Singleton` | yes |
-| `clr/CoilComposeCore` | `coil-compose-core` | `DotKtX.Coil3.Compose.Core` | needs Compose UI/foundation on the CLR |
-| `clr/CoilCompose` | `coil-compose` | `DotKtX.Coil3.Compose` | needs Compose UI/foundation on the CLR |
+| `clr/CoilComposeCore` | `coil-compose-core` | `DotKtX.Coil3.Compose.Core` | yes |
+| `clr/CoilCompose` | `coil-compose` | `DotKtX.Coil3.Compose` | yes |
 | `clr/CoilNetworkKtor3` | `coil-network-ktor3` | `DotKtX.Coil3.Network.Ktor3` | needs ktor-client-core + kotlinx-io-okio on the CLR |
-| `clr/SkikoApiStub` | (placeholder) | `DotKtX.JetBrains.Skiko` 0.0.0-stub | compile-only |
 
 `coil`, `coil-compose-core` and `coil-compose` share the root package `coil3` / `coil3.compose` with
 another module, so their names add the Maven artifact's suffix.
@@ -64,15 +63,13 @@ Okio's `commonMain` declares `expect` classes whose non-JVM actuals are pure Kot
 - Not ported: zlib (`GzipSource`, `ZipFileSystem`, `Inflater`/`Deflater`): Coil does not use it.
 - Okio's non-JVM `Lock` is a no-op and `SegmentPool` does not pool, as on Kotlin/Native.
 
-## Skia
+## Skia and Compose UI
 
-Coil's non-Android image type is `org.jetbrains.skia.Bitmap`. The real binding is
-`DotKtX.JetBrains.Skiko` (workstream skiko-kotlin on BierDav/dotktx.compose, branch
-`clr/compose-ui`). Until it exists, `clr/SkikoApiStub` provides the exact subset of skiko's API that
-Coil uses, with throwing bodies, so the Coil code compiles. Build against the real port with
-`-p:DotKtXSkikoProject=<path>/Skiko.ktproj` (or swap the `ProjectReference` for a
-`PackageReference` once it is published). **Packages from `ci-clr-dotkt` built against the stub do
-not decode images.**
+`DotKtX.JetBrains.Skiko` and the `DotKtX.AndroidX.Compose.*` packages come from BierDav/dotktx.compose, branch
+`clr/compose-ui`, release `ci-clr-compose-ui`. `clr/scripts/fetch-compose.sh` downloads them to `artifacts/feed`, and
+libskiko for this machine to `artifacts/native`; run it before a local build. An app needs both that package feed and
+libskiko next to its executable. coil-compose needs no `foundation` package, only `foundation-layout`: its one
+`foundation` import was for a KDoc link.
 
 ## Disk cache on a TV
 
@@ -90,7 +87,11 @@ directories, so the host should either
 
 `clr/tests/CoilSmoke` passes in CI. It covers Okio buffers, hashes and files, `DiskCache`, `MemoryCache`, and the whole
 `ImageLoader` pipeline with a fake `NetworkClient` and a decoder that needs no Skia: loads from the network, memory
-and disk cache, HTTP and decoder errors, and 30 loads at once. Decoding real images waits for the skiko port.
+and disk cache, HTTP and decoder errors, and 30 loads at once.
+
+`clr/tests/ImageSmoke` decodes PNG, WebP, GIF and JPEG with skiko, scales, loads 60 1080p JPEGs at once, and checks the
+pixels that `AsyncImage` and `SubcomposeAsyncImage` draw in a Compose scene. CI runs both tests on .NET and as NativeAOT
+executables.
 
 ## Lines changed because of DotKt 0.9.41
 
@@ -106,6 +107,8 @@ the first three in the compiler's input, and CI fails on them.
   moved into a function of its own.
 - **A reference to a private nested class's constructor** (`::RealEditor`) is emitted where the constructor is
   inaccessible (`MethodAccessException`): `RealDiskCache`, `collections.nonJvmCommon.kt`. Lambdas work.
+- **A function value passed as a `fun interface`** does not build across assemblies and fails at run time within one.
+  One site: `setSingletonImageLoaderFactory`, which now passes a lambda.
 - `okio.ArrayIndexOutOfBoundsException` is a typealias, because its parent is the sealed
   `System.IndexOutOfRangeException` on the CLR (`TypeLoadException`).
 
@@ -116,5 +119,6 @@ the first three in the compiler's input, and CI fails on them.
 - Projected CLR methods returning `string` come back as `String?` (`Path.GetFileName`).
 - An `expect` in an intermediate source set (Okio's `nonJvmMain`, Coil's `nonAndroidMain`) has to be
   rewritten for the flat common/platform split; this is the only class of source change needed so far.
-- `@Poko` (Coil's generated `equals`/`hashCode`/`toString`) is a compiler plugin that is not run on the
-  CLR yet, so `BitmapImage`, `ColorImage` and other `@Poko` classes use identity equality.
+- `@Poko` is a compiler plugin that DotKt's kotc does not run. Without its `equals`, Compose sees a rebuilt
+  `ImageRequest` as a new one and loads the image again on every recomposition. `clr/scripts/expand-poko.py` writes the
+  members into the classes; run it again after an upstream update.

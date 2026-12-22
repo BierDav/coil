@@ -16,7 +16,6 @@
     <DotKtXCoilComposeCoreName>DotKtX.Coil3.Compose.Core</DotKtXCoilComposeCoreName>
     <DotKtXCoilComposeName>DotKtX.Coil3.Compose</DotKtXCoilComposeName>
     <DotKtXCoilNetworkKtor3Name>DotKtX.Coil3.Network.Ktor3</DotKtXCoilNetworkKtor3Name>
-    <DotKtXSkikoName>DotKtX.JetBrains.Skiko</DotKtXSkikoName>
 
     <!-- Upstream sources: coil tag 3.7.0 (this repository), okio parent-3.18.2 (vendored in Okio/commonMain). -->
     <DotKtXCoilVersion>0.1.0</DotKtXCoilVersion>
@@ -24,6 +23,10 @@
     <DotKtXVersionSuffix Condition="'$(DotKtXVersionSuffix)' == ''"></DotKtXVersionSuffix>
     <DotKtXAtomicFUVersion>[0.9.21]</DotKtXAtomicFUVersion>
     <DotKtXCoroutinesVersion>[0.9.19]</DotKtXCoroutinesVersion>
+
+    <!-- skiko and Compose UI from BierDav/dotktx.compose, release ci-clr-compose-ui: scripts/fetch-compose.sh. -->
+    <DotKtXComposeUiVersion Condition="'$(DotKtXComposeUiVersion)' == ''">0.2.0-bierdav.*</DotKtXComposeUiVersion>
+    <RestoreAdditionalProjectSources>$(MSBuildThisFileDirectory)artifacts/feed</RestoreAdditionalProjectSources>
 
     <!-- Upstream coil sources live in the repository root, one level up. -->
     <CoilRoot>$(MSBuildThisFileDirectory)../</CoilRoot>

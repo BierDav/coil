@@ -14,5 +14,7 @@ dotnet publish tests/aot/aot-host.csproj -c Release -r linux-x64 -o "$out" -p:Ko
   || { grep -E 'error|Exception' "$out/publish.log" | sort -u | head -40; exit 1; }
 grep -oE 'warning IL[0-9]+' "$out/publish.log" | sort | uniq -c || true
 grep -E 'will always throw' "$out/publish.log" | sort -u | head -20 || true
+# What the program loads at run time: libskiko and the test images.
+for f in "$dir"/*.so "$dir"/images; do [ -e "$f" ] && cp -R "$f" "$out/"; done
 ls -la "$out/aot-host"
 timeout 300 "$out/aot-host"

@@ -1,6 +1,5 @@
 package coil3.compose
 
-import androidx.compose.foundation.Image
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.NonRestartableComposable
 import androidx.compose.ui.graphics.FilterQuality
@@ -27,7 +26,7 @@ import coil3.request.ImageRequest
  * @param onError Called when the image request completes unsuccessfully.
  * @param contentScale Used to determine the aspect ratio scaling to be used if the canvas bounds
  *  are a different size from the intrinsic size of the image loaded by [model]. This should be set
- *  to the same value that's passed to [Image].
+ *  to the same value that's passed to [androidx.compose.foundation.Image].
  * @param filterQuality Sampling algorithm applied to a bitmap when it is scaled and drawn into the
  *  destination.
  */
@@ -68,7 +67,7 @@ fun rememberAsyncImagePainter(
  * @param onState Called when the state of this painter changes.
  * @param contentScale Used to determine the aspect ratio scaling to be used if the canvas bounds
  *  are a different size from the intrinsic size of the image loaded by [model]. This should be set
- *  to the same value that's passed to [Image].
+ *  to the same value that's passed to [androidx.compose.foundation.Image].
  * @param filterQuality Sampling algorithm applied to a bitmap when it is scaled and drawn into the
  *  destination.
  */
