@@ -148,6 +148,9 @@ the first three in the compiler's input, and CI fails on them.
   One site: `setSingletonImageLoaderFactory`, which now passes a lambda.
 - **`map?.get(k)` and other `?.` calls that return a nullable number or Boolean from generic code** give a wrong value. No
   site in Coil or Okio. `clr/scripts/check-il.py` runs ILVerify over the packages, and CI fails on any finding.
+- **In a suspend function, `x ?: return`, `x!!` and similar expressions run too early**: once before a `for` loop over a
+  range or an array, and before the operands to their left. `clr/scripts/find-dotkt-bugs.py` finds both; its header has
+  the exact rule. No site in Coil or Okio.
 - `okio.ArrayIndexOutOfBoundsException` is a typealias, because its parent is the sealed
   `System.IndexOutOfRangeException` on the CLR (`TypeLoadException`).
 
