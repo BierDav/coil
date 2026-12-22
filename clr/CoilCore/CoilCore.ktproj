@@ -27,8 +27,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../Okio/Okio.ktproj" />
-    <ProjectReference Include="$(DotKtXSkikoProject)" Condition="'$(DotKtXSkikoProject)' != ''" />
-    <ProjectReference Include="../SkikoApiStub/SkikoApiStub.ktproj" Condition="'$(DotKtXSkikoProject)' == ''" />
+    <PackageReference Include="DotKtX.JetBrains.Skiko" Version="$(DotKtXComposeUiVersion)" />
     <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
     <PackageReference Include="DotKtX.AtomicFU" Version="$(DotKtXAtomicFUVersion)" />
     <None Include="../../LICENSE.txt" Pack="true" PackagePath="/" />

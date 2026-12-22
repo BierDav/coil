@@ -14,5 +14,6 @@ import coil3.SingletonImageLoader
 fun setSingletonImageLoaderFactory(factory: (context: PlatformContext) -> ImageLoader) {
     // This can't be invoked inside a LaunchedEffect as it needs to run immediately before
     // SingletonImageLoader.get is called by any composables.
-    SingletonImageLoader.setSafe(factory)
+    // DotKt: a function value passed as a fun interface does not build (docs/clr-notes.md).
+    SingletonImageLoader.setSafe { factory(it) }
 }

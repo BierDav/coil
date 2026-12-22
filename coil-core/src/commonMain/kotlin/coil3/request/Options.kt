@@ -97,4 +97,46 @@ class Options(
         networkCachePolicy = networkCachePolicy,
         extras = extras,
     )
+
+    // DotKt: written out, as the Poko compiler plugin does not run (clr/scripts/expand-poko.py).
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        return other is Options &&
+            context == other.context &&
+            size == other.size &&
+            scale == other.scale &&
+            precision == other.precision &&
+            diskCacheKey == other.diskCacheKey &&
+            fileSystem == other.fileSystem &&
+            memoryCachePolicy == other.memoryCachePolicy &&
+            diskCachePolicy == other.diskCachePolicy &&
+            networkCachePolicy == other.networkCachePolicy &&
+            extras == other.extras
+    }
+
+    override fun hashCode(): Int {
+        var result = context.hashCode()
+        result = 31 * result + size.hashCode()
+        result = 31 * result + scale.hashCode()
+        result = 31 * result + precision.hashCode()
+        result = 31 * result + diskCacheKey.hashCode()
+        result = 31 * result + fileSystem.hashCode()
+        result = 31 * result + memoryCachePolicy.hashCode()
+        result = 31 * result + diskCachePolicy.hashCode()
+        result = 31 * result + networkCachePolicy.hashCode()
+        result = 31 * result + extras.hashCode()
+        return result
+    }
+
+    override fun toString(): String = "Options(" +
+        "context=$context, " +
+        "size=$size, " +
+        "scale=$scale, " +
+        "precision=$precision, " +
+        "diskCacheKey=$diskCacheKey, " +
+        "fileSystem=$fileSystem, " +
+        "memoryCachePolicy=$memoryCachePolicy, " +
+        "diskCachePolicy=$diskCachePolicy, " +
+        "networkCachePolicy=$networkCachePolicy, " +
+        "extras=$extras)"
 }

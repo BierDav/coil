@@ -77,6 +77,39 @@ class SuccessResult(
         isSampled = isSampled,
         isPlaceholderCached = isPlaceholderCached,
     )
+
+    // DotKt: written out, as the Poko compiler plugin does not run (clr/scripts/expand-poko.py).
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        return other is SuccessResult &&
+            image == other.image &&
+            request == other.request &&
+            dataSource == other.dataSource &&
+            memoryCacheKey == other.memoryCacheKey &&
+            diskCacheKey == other.diskCacheKey &&
+            isSampled == other.isSampled &&
+            isPlaceholderCached == other.isPlaceholderCached
+    }
+
+    override fun hashCode(): Int {
+        var result = image.hashCode()
+        result = 31 * result + request.hashCode()
+        result = 31 * result + dataSource.hashCode()
+        result = 31 * result + memoryCacheKey.hashCode()
+        result = 31 * result + diskCacheKey.hashCode()
+        result = 31 * result + isSampled.hashCode()
+        result = 31 * result + isPlaceholderCached.hashCode()
+        return result
+    }
+
+    override fun toString(): String = "SuccessResult(" +
+        "image=$image, " +
+        "request=$request, " +
+        "dataSource=$dataSource, " +
+        "memoryCacheKey=$memoryCacheKey, " +
+        "diskCacheKey=$diskCacheKey, " +
+        "isSampled=$isSampled, " +
+        "isPlaceholderCached=$isPlaceholderCached)"
 }
 
 /**
@@ -109,4 +142,25 @@ class ErrorResult(
         request = request,
         throwable = throwable,
     )
+
+    // DotKt: written out, as the Poko compiler plugin does not run (clr/scripts/expand-poko.py).
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        return other is ErrorResult &&
+            image == other.image &&
+            request == other.request &&
+            throwable == other.throwable
+    }
+
+    override fun hashCode(): Int {
+        var result = image.hashCode()
+        result = 31 * result + request.hashCode()
+        result = 31 * result + throwable.hashCode()
+        return result
+    }
+
+    override fun toString(): String = "ErrorResult(" +
+        "image=$image, " +
+        "request=$request, " +
+        "throwable=$throwable)"
 }

@@ -320,4 +320,40 @@ private class RealSubcomposeAsyncImageScope(
     override val alpha: Float,
     override val colorFilter: ColorFilter?,
     override val clipToBounds: Boolean,
-) : SubcomposeAsyncImageScope, BoxScope by parentScope
+) : SubcomposeAsyncImageScope, BoxScope by parentScope {
+    // DotKt: written out, as the Poko compiler plugin does not run (clr/scripts/expand-poko.py).
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        return other is RealSubcomposeAsyncImageScope &&
+            parentScope == other.parentScope &&
+            painter == other.painter &&
+            contentDescription == other.contentDescription &&
+            alignment == other.alignment &&
+            contentScale == other.contentScale &&
+            alpha == other.alpha &&
+            colorFilter == other.colorFilter &&
+            clipToBounds == other.clipToBounds
+    }
+
+    override fun hashCode(): Int {
+        var result = parentScope.hashCode()
+        result = 31 * result + painter.hashCode()
+        result = 31 * result + contentDescription.hashCode()
+        result = 31 * result + alignment.hashCode()
+        result = 31 * result + contentScale.hashCode()
+        result = 31 * result + alpha.hashCode()
+        result = 31 * result + colorFilter.hashCode()
+        result = 31 * result + clipToBounds.hashCode()
+        return result
+    }
+
+    override fun toString(): String = "RealSubcomposeAsyncImageScope(" +
+        "parentScope=$parentScope, " +
+        "painter=$painter, " +
+        "contentDescription=$contentDescription, " +
+        "alignment=$alignment, " +
+        "contentScale=$contentScale, " +
+        "alpha=$alpha, " +
+        "colorFilter=$colorFilter, " +
+        "clipToBounds=$clipToBounds)"
+}

@@ -371,6 +371,12 @@ class AsyncImagePainter internal constructor(
             result = 31 * result + modelEqualityDelegate.hashCode(request)
             return result
         }
+
+        // DotKt: written out, as the Poko compiler plugin does not run (clr/scripts/expand-poko.py).
+        override fun toString(): String = "Input(" +
+            "imageLoader=$imageLoader, " +
+            "request=$request, " +
+            "modelEqualityDelegate=$modelEqualityDelegate)"
     }
 
     /**

@@ -57,4 +57,19 @@ class NetworkHeaders private constructor(
     companion object {
         @JvmField val EMPTY = Builder().build()
     }
+
+    // DotKt: written out, as the Poko compiler plugin does not run (clr/scripts/expand-poko.py).
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        return other is NetworkHeaders &&
+            data == other.data
+    }
+
+    override fun hashCode(): Int {
+        var result = data.hashCode()
+        return result
+    }
+
+    override fun toString(): String = "NetworkHeaders(" +
+        "data=$data)"
 }

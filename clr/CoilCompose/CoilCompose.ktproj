@@ -11,9 +11,6 @@
     <DotKtKotcOptions>-Xexpect-actual-classes -opt-in=kotlin.contracts.ExperimentalContracts -opt-in=kotlin.ExperimentalMultiplatform -opt-in=coil3.annotation.InternalCoilApi -opt-in=coil3.annotation.ExperimentalCoilApi -opt-in=coil3.annotation.DelicateCoilApi</DotKtKotcOptions>
     <_CoilSrc>$(CoilRoot)coil-compose/src/</_CoilSrc>
   </PropertyGroup>
-  <!-- Needs the CLR Compose UI/foundation ports (BierDav/dotktx.compose, branch clr/compose-ui):
-       -p:DotKtXComposeRoot=<checkout>/ -p:DotKtXComposeFoundationProject=<Foundation .ktproj>. -->
-  <Import Project="$(DotKtXComposeRoot)eng/ComposeCompilerPlugin.targets" Condition="'$(DotKtXComposeRoot)' != ''" />
   <ItemGroup>
     <DotKtCommon Include="$(_CoilSrc)commonMain/kotlin/**/*.kt" />
     <KotlinCompile Include="$(_CoilSrc)commonMain/kotlin/**/*.kt" />
@@ -23,6 +20,12 @@
   <ItemGroup>
     <ProjectReference Include="../Coil/Coil.ktproj" />
     <ProjectReference Include="../CoilComposeCore/CoilComposeCore.ktproj" />
+    <PackageReference Include="DotKtX.AndroidX.Compose.Runtime" Version="$(DotKtXComposeUiVersion)" />
+    <PackageReference Include="DotKtX.AndroidX.Compose.Ui" Version="$(DotKtXComposeUiVersion)" />
+    <PackageReference Include="DotKtX.AndroidX.Compose.Foundation.Layout" Version="$(DotKtXComposeUiVersion)" />
+    <PackageReference Include="DotKtX.JetBrains.Skiko" Version="$(DotKtXComposeUiVersion)" />
+    <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
+    <PackageReference Include="DotKtX.AtomicFU" Version="$(DotKtXAtomicFUVersion)" />
     <None Include="../../LICENSE.txt" Pack="true" PackagePath="/" />
   </ItemGroup>
 </Project>

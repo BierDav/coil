@@ -25,4 +25,31 @@ actual class ColorImage actual constructor(
             canvas.drawPaint(paint)
         }
     }
+
+    // DotKt: written out, as the Poko compiler plugin does not run (clr/scripts/expand-poko.py).
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        return other is ColorImage &&
+            color == other.color &&
+            width == other.width &&
+            height == other.height &&
+            size == other.size &&
+            shareable == other.shareable
+    }
+
+    override fun hashCode(): Int {
+        var result = color.hashCode()
+        result = 31 * result + width.hashCode()
+        result = 31 * result + height.hashCode()
+        result = 31 * result + size.hashCode()
+        result = 31 * result + shareable.hashCode()
+        return result
+    }
+
+    override fun toString(): String = "ColorImage(" +
+        "color=$color, " +
+        "width=$width, " +
+        "height=$height, " +
+        "size=$size, " +
+        "shareable=$shareable)"
 }

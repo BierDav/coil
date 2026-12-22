@@ -207,6 +207,57 @@ class ImageRequest private constructor(
             scale = scale,
             precision = precision,
         )
+
+        // DotKt: written out, as the Poko compiler plugin does not run (clr/scripts/expand-poko.py).
+        override fun equals(other: Any?): Boolean {
+            if (this === other) return true
+            return other is Defined &&
+                fileSystem == other.fileSystem &&
+                interceptorCoroutineContext == other.interceptorCoroutineContext &&
+                fetcherCoroutineContext == other.fetcherCoroutineContext &&
+                decoderCoroutineContext == other.decoderCoroutineContext &&
+                memoryCachePolicy == other.memoryCachePolicy &&
+                diskCachePolicy == other.diskCachePolicy &&
+                networkCachePolicy == other.networkCachePolicy &&
+                placeholderFactory == other.placeholderFactory &&
+                errorFactory == other.errorFactory &&
+                fallbackFactory == other.fallbackFactory &&
+                sizeResolver == other.sizeResolver &&
+                scale == other.scale &&
+                precision == other.precision
+        }
+
+        override fun hashCode(): Int {
+            var result = fileSystem.hashCode()
+            result = 31 * result + interceptorCoroutineContext.hashCode()
+            result = 31 * result + fetcherCoroutineContext.hashCode()
+            result = 31 * result + decoderCoroutineContext.hashCode()
+            result = 31 * result + memoryCachePolicy.hashCode()
+            result = 31 * result + diskCachePolicy.hashCode()
+            result = 31 * result + networkCachePolicy.hashCode()
+            result = 31 * result + placeholderFactory.hashCode()
+            result = 31 * result + errorFactory.hashCode()
+            result = 31 * result + fallbackFactory.hashCode()
+            result = 31 * result + sizeResolver.hashCode()
+            result = 31 * result + scale.hashCode()
+            result = 31 * result + precision.hashCode()
+            return result
+        }
+
+        override fun toString(): String = "Defined(" +
+            "fileSystem=$fileSystem, " +
+            "interceptorCoroutineContext=$interceptorCoroutineContext, " +
+            "fetcherCoroutineContext=$fetcherCoroutineContext, " +
+            "decoderCoroutineContext=$decoderCoroutineContext, " +
+            "memoryCachePolicy=$memoryCachePolicy, " +
+            "diskCachePolicy=$diskCachePolicy, " +
+            "networkCachePolicy=$networkCachePolicy, " +
+            "placeholderFactory=$placeholderFactory, " +
+            "errorFactory=$errorFactory, " +
+            "fallbackFactory=$fallbackFactory, " +
+            "sizeResolver=$sizeResolver, " +
+            "scale=$scale, " +
+            "precision=$precision)"
     }
 
     /**
@@ -293,6 +344,60 @@ class ImageRequest private constructor(
         companion object {
             @JvmField val DEFAULT = Defaults()
         }
+
+        // DotKt: written out, as the Poko compiler plugin does not run (clr/scripts/expand-poko.py).
+        override fun equals(other: Any?): Boolean {
+            if (this === other) return true
+            return other is Defaults &&
+                fileSystem == other.fileSystem &&
+                interceptorCoroutineContext == other.interceptorCoroutineContext &&
+                fetcherCoroutineContext == other.fetcherCoroutineContext &&
+                decoderCoroutineContext == other.decoderCoroutineContext &&
+                memoryCachePolicy == other.memoryCachePolicy &&
+                diskCachePolicy == other.diskCachePolicy &&
+                networkCachePolicy == other.networkCachePolicy &&
+                placeholderFactory == other.placeholderFactory &&
+                errorFactory == other.errorFactory &&
+                fallbackFactory == other.fallbackFactory &&
+                sizeResolver == other.sizeResolver &&
+                scale == other.scale &&
+                precision == other.precision &&
+                extras == other.extras
+        }
+
+        override fun hashCode(): Int {
+            var result = fileSystem.hashCode()
+            result = 31 * result + interceptorCoroutineContext.hashCode()
+            result = 31 * result + fetcherCoroutineContext.hashCode()
+            result = 31 * result + decoderCoroutineContext.hashCode()
+            result = 31 * result + memoryCachePolicy.hashCode()
+            result = 31 * result + diskCachePolicy.hashCode()
+            result = 31 * result + networkCachePolicy.hashCode()
+            result = 31 * result + placeholderFactory.hashCode()
+            result = 31 * result + errorFactory.hashCode()
+            result = 31 * result + fallbackFactory.hashCode()
+            result = 31 * result + sizeResolver.hashCode()
+            result = 31 * result + scale.hashCode()
+            result = 31 * result + precision.hashCode()
+            result = 31 * result + extras.hashCode()
+            return result
+        }
+
+        override fun toString(): String = "Defaults(" +
+            "fileSystem=$fileSystem, " +
+            "interceptorCoroutineContext=$interceptorCoroutineContext, " +
+            "fetcherCoroutineContext=$fetcherCoroutineContext, " +
+            "decoderCoroutineContext=$decoderCoroutineContext, " +
+            "memoryCachePolicy=$memoryCachePolicy, " +
+            "diskCachePolicy=$diskCachePolicy, " +
+            "networkCachePolicy=$networkCachePolicy, " +
+            "placeholderFactory=$placeholderFactory, " +
+            "errorFactory=$errorFactory, " +
+            "fallbackFactory=$fallbackFactory, " +
+            "sizeResolver=$sizeResolver, " +
+            "scale=$scale, " +
+            "precision=$precision, " +
+            "extras=$extras)"
     }
 
     @Suppress("UNCHECKED_CAST")
@@ -744,4 +849,94 @@ class ImageRequest private constructor(
             )
         }
     }
+
+    // DotKt: written out, as the Poko compiler plugin does not run (clr/scripts/expand-poko.py).
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        return other is ImageRequest &&
+            context == other.context &&
+            data == other.data &&
+            target == other.target &&
+            listener == other.listener &&
+            memoryCacheKey == other.memoryCacheKey &&
+            memoryCacheKeyExtras == other.memoryCacheKeyExtras &&
+            diskCacheKey == other.diskCacheKey &&
+            fileSystem == other.fileSystem &&
+            fetcherFactory == other.fetcherFactory &&
+            decoderFactory == other.decoderFactory &&
+            interceptorCoroutineContext == other.interceptorCoroutineContext &&
+            fetcherCoroutineContext == other.fetcherCoroutineContext &&
+            decoderCoroutineContext == other.decoderCoroutineContext &&
+            memoryCachePolicy == other.memoryCachePolicy &&
+            diskCachePolicy == other.diskCachePolicy &&
+            networkCachePolicy == other.networkCachePolicy &&
+            placeholderMemoryCacheKey == other.placeholderMemoryCacheKey &&
+            placeholderFactory == other.placeholderFactory &&
+            errorFactory == other.errorFactory &&
+            fallbackFactory == other.fallbackFactory &&
+            sizeResolver == other.sizeResolver &&
+            scale == other.scale &&
+            precision == other.precision &&
+            extras == other.extras &&
+            defined == other.defined &&
+            defaults == other.defaults
+    }
+
+    override fun hashCode(): Int {
+        var result = context.hashCode()
+        result = 31 * result + data.hashCode()
+        result = 31 * result + target.hashCode()
+        result = 31 * result + listener.hashCode()
+        result = 31 * result + memoryCacheKey.hashCode()
+        result = 31 * result + memoryCacheKeyExtras.hashCode()
+        result = 31 * result + diskCacheKey.hashCode()
+        result = 31 * result + fileSystem.hashCode()
+        result = 31 * result + fetcherFactory.hashCode()
+        result = 31 * result + decoderFactory.hashCode()
+        result = 31 * result + interceptorCoroutineContext.hashCode()
+        result = 31 * result + fetcherCoroutineContext.hashCode()
+        result = 31 * result + decoderCoroutineContext.hashCode()
+        result = 31 * result + memoryCachePolicy.hashCode()
+        result = 31 * result + diskCachePolicy.hashCode()
+        result = 31 * result + networkCachePolicy.hashCode()
+        result = 31 * result + placeholderMemoryCacheKey.hashCode()
+        result = 31 * result + placeholderFactory.hashCode()
+        result = 31 * result + errorFactory.hashCode()
+        result = 31 * result + fallbackFactory.hashCode()
+        result = 31 * result + sizeResolver.hashCode()
+        result = 31 * result + scale.hashCode()
+        result = 31 * result + precision.hashCode()
+        result = 31 * result + extras.hashCode()
+        result = 31 * result + defined.hashCode()
+        result = 31 * result + defaults.hashCode()
+        return result
+    }
+
+    override fun toString(): String = "ImageRequest(" +
+        "context=$context, " +
+        "data=$data, " +
+        "target=$target, " +
+        "listener=$listener, " +
+        "memoryCacheKey=$memoryCacheKey, " +
+        "memoryCacheKeyExtras=$memoryCacheKeyExtras, " +
+        "diskCacheKey=$diskCacheKey, " +
+        "fileSystem=$fileSystem, " +
+        "fetcherFactory=$fetcherFactory, " +
+        "decoderFactory=$decoderFactory, " +
+        "interceptorCoroutineContext=$interceptorCoroutineContext, " +
+        "fetcherCoroutineContext=$fetcherCoroutineContext, " +
+        "decoderCoroutineContext=$decoderCoroutineContext, " +
+        "memoryCachePolicy=$memoryCachePolicy, " +
+        "diskCachePolicy=$diskCachePolicy, " +
+        "networkCachePolicy=$networkCachePolicy, " +
+        "placeholderMemoryCacheKey=$placeholderMemoryCacheKey, " +
+        "placeholderFactory=$placeholderFactory, " +
+        "errorFactory=$errorFactory, " +
+        "fallbackFactory=$fallbackFactory, " +
+        "sizeResolver=$sizeResolver, " +
+        "scale=$scale, " +
+        "precision=$precision, " +
+        "extras=$extras, " +
+        "defined=$defined, " +
+        "defaults=$defaults)"
 }

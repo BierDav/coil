@@ -73,6 +73,33 @@ class NetworkRequest(
         body = body,
         extras = this.extras,
     )
+
+    // DotKt: written out, as the Poko compiler plugin does not run (clr/scripts/expand-poko.py).
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        return other is NetworkRequest &&
+            url == other.url &&
+            method == other.method &&
+            headers == other.headers &&
+            body == other.body &&
+            extras == other.extras
+    }
+
+    override fun hashCode(): Int {
+        var result = url.hashCode()
+        result = 31 * result + method.hashCode()
+        result = 31 * result + headers.hashCode()
+        result = 31 * result + body.hashCode()
+        result = 31 * result + extras.hashCode()
+        return result
+    }
+
+    override fun toString(): String = "NetworkRequest(" +
+        "url=$url, " +
+        "method=$method, " +
+        "headers=$headers, " +
+        "body=$body, " +
+        "extras=$extras)"
 }
 
 interface NetworkRequestBody {
@@ -130,6 +157,36 @@ class NetworkResponse(
         body = body,
         delegate = delegate,
     )
+
+    // DotKt: written out, as the Poko compiler plugin does not run (clr/scripts/expand-poko.py).
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        return other is NetworkResponse &&
+            code == other.code &&
+            requestMillis == other.requestMillis &&
+            responseMillis == other.responseMillis &&
+            headers == other.headers &&
+            body == other.body &&
+            delegate == other.delegate
+    }
+
+    override fun hashCode(): Int {
+        var result = code.hashCode()
+        result = 31 * result + requestMillis.hashCode()
+        result = 31 * result + responseMillis.hashCode()
+        result = 31 * result + headers.hashCode()
+        result = 31 * result + body.hashCode()
+        result = 31 * result + delegate.hashCode()
+        return result
+    }
+
+    override fun toString(): String = "NetworkResponse(" +
+        "code=$code, " +
+        "requestMillis=$requestMillis, " +
+        "responseMillis=$responseMillis, " +
+        "headers=$headers, " +
+        "body=$body, " +
+        "delegate=$delegate)"
 }
 
 interface NetworkResponseBody : AutoCloseable {
