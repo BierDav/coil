@@ -69,7 +69,7 @@ Okio's `commonMain` declares `expect` classes whose non-JVM actuals are pure Kot
 ## Skia and Compose UI
 
 `DotKtX.JetBrains.Skiko` and the `DotKtX.AndroidX.Compose.*` packages come from BierDav/dotktx.compose, branch
-`clr/compose-ui`, release `ci-clr-compose-ui`. `clr/scripts/fetch-compose.sh` downloads them to `artifacts/feed`, and
+`clr/compose-ui`, release `ci-clr-compose-ui-88`. `clr/scripts/fetch-compose.sh` downloads them to `artifacts/feed`, and
 libskiko for this machine to `artifacts/native`; run it before a local build. An app needs both that package feed and
 libskiko next to its executable. coil-compose needs no `foundation` package, only `foundation-layout`: its one
 `foundation` import was for a KDoc link.
