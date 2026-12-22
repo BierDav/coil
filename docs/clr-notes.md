@@ -15,7 +15,8 @@ names `DotKtX.<root package in PascalCase>`. Everything lives in `clr/`; CI is
 | `clr/Coil` | `coil` (singleton loader) | `DotKtX.Coil3.Singleton` | yes |
 | `clr/CoilComposeCore` | `coil-compose-core` | `DotKtX.Coil3.Compose.Core` | yes |
 | `clr/CoilCompose` | `coil-compose` | `DotKtX.Coil3.Compose` | yes |
-| `clr/CoilNetworkKtor3` | `coil-network-ktor3` | `DotKtX.Coil3.Network.Ktor3` | needs ktor-client-core + kotlinx-io-okio on the CLR |
+| `clr/CoilNetworkKtor3` | `coil-network-ktor3` | `DotKtX.Coil3.Network.Ktor3` | yes |
+| `clr/CoilSvg` | `coil-svg` | `DotKtX.Coil3.Svg` | yes |
 
 `coil`, `coil-compose-core` and `coil-compose` share the root package `coil3` / `coil3.compose` with
 another module, so their names add the Maven artifact's suffix.
@@ -38,9 +39,11 @@ CLR fragment is the union of the intermediate source sets a Linux/Native target 
     fragment cannot be matched in a flat split, so the CLR copy folds the Native actual (synchronous
     decode) into the file and the upstream file is excluded from the glob.
 - coil-network-core: `commonMain` + `nonAndroidMain` (always ONLINE, no main-thread assertion).
-- coil-network-ktor3: `commonMain` + `nonJvmCommonMain`. `nativeMain` only holds an
+- coil-network-ktor3: `commonMain` + `clrMain`, which copies the response channel to Okio itself, so that
+  kotlinx-io-okio is not needed. ktor comes from BierDav/ktor, release `ci-clr-dotkt`. `nativeMain` only holds an
   `@EagerInitialization` service-loader hook (Kotlin/Native only), so register
   `KtorNetworkFetcherFactory()` in the `ImageLoader` components explicitly.
+- coil-svg: `commonMain` + `nonAndroidMain` + `nonJvmCommonMain`. Add `SvgDecoder.Factory()` to the components, too.
 
 ## Okio: decision
 
@@ -89,8 +92,10 @@ directories, so the host should either
 `ImageLoader` pipeline with a fake `NetworkClient` and a decoder that needs no Skia: loads from the network, memory
 and disk cache, HTTP and decoder errors, and 30 loads at once.
 
-`clr/tests/ImageSmoke` decodes PNG, WebP, GIF and JPEG with skiko, scales, loads 60 1080p JPEGs at once, and checks the
-pixels that `AsyncImage` and `SubcomposeAsyncImage` draw in a Compose scene. CI runs both tests on .NET and as NativeAOT
+`clr/tests/ImageSmoke` decodes PNG, WebP, GIF and JPEG with skiko, scales, loads 60 1080p JPEGs at once, decodes
+2000x3000 posters to 200x300, loads through ktor from a local server and from the disk cache, draws an SVG, and checks
+that decoded bitmaps are freed: nothing closes them, so they go with the garbage collection. It also checks the pixels
+that `AsyncImage` and `SubcomposeAsyncImage` draw in a Compose scene. CI runs both tests on .NET and as NativeAOT
 executables.
 
 ## Lines changed because of DotKt 0.9.41

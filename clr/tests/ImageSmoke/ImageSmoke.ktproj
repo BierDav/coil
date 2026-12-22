@@ -10,11 +10,14 @@
     <ProjectReference Include="../../Coil/Coil.ktproj" />
     <ProjectReference Include="../../CoilComposeCore/CoilComposeCore.ktproj" />
     <ProjectReference Include="../../CoilCompose/CoilCompose.ktproj" />
+    <ProjectReference Include="../../CoilNetworkKtor3/CoilNetworkKtor3.ktproj" />
+    <ProjectReference Include="../../CoilSvg/CoilSvg.ktproj" />
     <ProjectReference Include="../../Okio/Okio.ktproj" />
     <PackageReference Include="DotKtX.AndroidX.Compose.Runtime" Version="$(DotKtXComposeUiVersion)" />
     <PackageReference Include="DotKtX.AndroidX.Compose.Ui" Version="$(DotKtXComposeUiVersion)" />
     <PackageReference Include="DotKtX.AndroidX.Compose.Foundation.Layout" Version="$(DotKtXComposeUiVersion)" />
     <PackageReference Include="DotKtX.JetBrains.Skiko" Version="$(DotKtXComposeUiVersion)" />
+    <PackageReference Include="DotKtX.Io.Ktor.Client" Version="$(DotKtXKtorVersion)" />
     <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
     <None Include="images/*;../../artifacts/native/*" CopyToOutputDirectory="PreserveNewest" LinkBase="." />
   </ItemGroup>

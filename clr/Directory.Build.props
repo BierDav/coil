@@ -15,6 +15,7 @@
     <DotKtXCoilName>DotKtX.Coil3.Singleton</DotKtXCoilName>
     <DotKtXCoilComposeCoreName>DotKtX.Coil3.Compose.Core</DotKtXCoilComposeCoreName>
     <DotKtXCoilComposeName>DotKtX.Coil3.Compose</DotKtXCoilComposeName>
+    <DotKtXCoilSvgName>DotKtX.Coil3.Svg</DotKtXCoilSvgName>
     <DotKtXCoilNetworkKtor3Name>DotKtX.Coil3.Network.Ktor3</DotKtXCoilNetworkKtor3Name>
 
     <!-- Upstream sources: coil tag 3.7.0 (this repository), okio parent-3.18.2 (vendored in Okio/commonMain). -->
@@ -26,6 +27,8 @@
 
     <!-- skiko and Compose UI from BierDav/dotktx.compose, release ci-clr-compose-ui: scripts/fetch-compose.sh. -->
     <DotKtXComposeUiVersion Condition="'$(DotKtXComposeUiVersion)' == ''">0.2.0-bierdav.*</DotKtXComposeUiVersion>
+    <!-- ktor from BierDav/ktor, release ci-clr-dotkt, by the same script. -->
+    <DotKtXKtorVersion Condition="'$(DotKtXKtorVersion)' == ''">3.6.2-clr.*</DotKtXKtorVersion>
     <RestoreAdditionalProjectSources>$(MSBuildThisFileDirectory)artifacts/feed</RestoreAdditionalProjectSources>
 
     <!-- Upstream coil sources live in the repository root, one level up. -->

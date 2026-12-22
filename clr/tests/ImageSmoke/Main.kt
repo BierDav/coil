@@ -14,22 +14,28 @@ import coil3.PlatformContext
 import coil3.SingletonImageLoader
 import coil3.compose.AsyncImage
 import coil3.compose.SubcomposeAsyncImage
+import coil3.disk.DiskCache
 import coil3.memory.MemoryCache
+import coil3.network.HttpException
 import coil3.network.NetworkClient
 import coil3.network.NetworkFetcher
 import coil3.network.NetworkHeaders
 import coil3.network.NetworkRequest
 import coil3.network.NetworkResponse
 import coil3.network.NetworkResponseBody
+import coil3.network.ktor3.KtorNetworkFetcherFactory
 import coil3.request.ErrorResult
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
 import coil3.size.Precision
+import coil3.svg.SvgDecoder
+import coil3.toBitmap
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import okio.Buffer
+import okio.Path.Companion.toPath
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.Surface
 import org.jetbrains.skia.impl.NativeReleaseQueue
@@ -104,6 +110,51 @@ private fun collectGarbage() {
     }
 }
 
+/** coil-network-ktor3 against a real server, and coil-svg. */
+private fun ktorAndSvg() {
+    val server = System.Net.HttpListener()
+    val url = "http://127.0.0.1:18391/"
+    server.Prefixes.Add(url)
+    server.Start()
+    val thread = System.Threading.Thread(System.Threading.ThreadStart {
+        while (true) {
+            val context = try { server.GetContext() } catch (e: System.Exception) { break }
+            val name = context.Request.Url!!.AbsolutePath!!.substringAfterLast('/')
+            val bytes = try { System.IO.File.ReadAllBytes(System.IO.Path.Combine(System.AppContext.BaseDirectory, "images", name)) } catch (e: System.IO.IOException) { null }
+            if (bytes == null) context.Response.StatusCode = 404 else context.Response.OutputStream.Write(bytes, 0, bytes.size)
+            context.Response.Close()
+        }
+    })
+    thread.IsBackground = true
+    thread.Start()
+    val disk = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "coil-image-smoke-" + System.Guid.NewGuid().ToString())
+    val loader = ImageLoader.Builder(PlatformContext.INSTANCE)
+        .components {
+            add(KtorNetworkFetcherFactory())
+            add(SvgDecoder.Factory())
+        }
+        .memoryCache(null)
+        .diskCache { DiskCache.Builder().directory(disk.toPath()).build() }
+        .build()
+    fun load(name: String): String = runBlocking {
+        val request = ImageRequest.Builder(PlatformContext.INSTANCE).data(url + name).size(200, 300).precision(Precision.EXACT).build()
+        when (val result = loader.execute(request)) {
+            is SuccessResult -> {
+                val bitmap = result.image.toBitmap()
+                "${result.dataSource} ${bitmap.width}x${bitmap.height} ${quarters(bitmap)}"
+            }
+            is ErrorResult -> "error ${(result.throwable as? HttpException)?.response?.code?.toString() ?: result.throwable.stackTraceToString()}"
+        }
+    }
+    check("poster through ktor", load("poster.jpg"), "NETWORK 200x300 $OPAQUE")
+    check("poster from the disk cache", load("poster.jpg"), "DISK 200x300 $OPAQUE")
+    check("404 through ktor", load("missing.jpg"), "error 404")
+    check("SVG", load("quarters.svg"), "NETWORK 200x300 $OPAQUE")
+    server.Stop()
+    loader.shutdown()
+    System.IO.Directory.Delete(disk, true)
+}
+
 /** Resident memory outside the .NET heap, in KB. */
 private fun nativeKb(): Long {
     val process = System.Diagnostics.Process.GetCurrentProcess()
@@ -116,7 +167,8 @@ private fun nativeKb(): Long {
 private fun loadPosters(loader: ImageLoader, from: Int, count: Int) = runBlocking {
     for (i in from until from + count) {
         val request = ImageRequest.Builder(PlatformContext.INSTANCE).data("https://images.test/large.jpg?$i").size(320, 210).precision(Precision.EXACT).build()
-        if (loader.execute(request) !is SuccessResult) check("poster $i loads", false, true)
+        val result = loader.execute(request)
+        if (result is ErrorResult) throw result.throwable
     }
 }
 
@@ -125,7 +177,7 @@ private fun freeing() {
     for (cacheKb in listOf(0L, 2048L)) {
         val loader = ImageLoader.Builder(PlatformContext.INSTANCE)
             .components { add(NetworkFetcher.Factory(networkClient = { FileNetworkClient() })) }
-            .memoryCache { MemoryCache.Builder().maxSizeBytes(cacheKb * 1024).build() }
+            .memoryCache { if (cacheKb == 0L) null else MemoryCache.Builder().maxSizeBytes(cacheKb * 1024).build() }
             .diskCache(null)
             .build()
         loadPosters(loader, 0, 60)
@@ -136,7 +188,8 @@ private fun freeing() {
         collectGarbage()
         val moreLive = NativeReleaseQueue.liveCount - live
         val moreKb = nativeKb() - kb
-        val ok = moreLive < 10 && moreKb < 16_000L
+        // Resident memory says little on a Mac, which compresses and swaps it.
+        val ok = moreLive < 10 && (moreKb < 16_000L || !System.OperatingSystem.IsLinux())
         check("decoded bitmaps are freed, $cacheKb KB memory cache", ok, true)
         println("     after 60 and after 300 images: native objects $live, $moreLive more; native memory $moreKb KB more; the 240 bitmaps hold ${240 * 320 * 210 * 4 / 1024} KB")
         loader.shutdown()
@@ -219,6 +272,7 @@ fun main() {
         .build()
     SingletonImageLoader.setSafe { loader }
     decoding(loader)
+    ktorAndSvg()
     freeing()
     compose()
     println(if (failures == 0) "IMAGE SMOKE PASSED" else "IMAGE SMOKE FAILED ($failures)")

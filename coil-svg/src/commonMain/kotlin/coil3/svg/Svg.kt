@@ -46,7 +46,8 @@ interface Svg {
         fun parse(source: BufferedSource): Svg
 
         companion object {
-            @JvmField val DEFAULT = Parser(::parseSvg)
+            // DotKt: a function reference converted to a fun interface fails at run time (docs/clr-notes.md).
+            @JvmField val DEFAULT = Parser { parseSvg(it) }
         }
     }
 }
