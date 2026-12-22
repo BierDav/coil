@@ -123,6 +123,8 @@ the first three in the compiler's input, and CI fails on them.
   inaccessible (`MethodAccessException`): `RealDiskCache`, `collections.nonJvmCommon.kt`. Lambdas work.
 - **A function value passed as a `fun interface`** does not build across assemblies and fails at run time within one.
   One site: `setSingletonImageLoaderFactory`, which now passes a lambda.
+- **`map?.get(k)` and other `?.` calls that return a nullable number or Boolean from generic code** give a wrong value. No
+  site in Coil or Okio. `clr/scripts/check-il.py` runs ILVerify over the packages, and CI fails on any finding.
 - `okio.ArrayIndexOutOfBoundsException` is a typealias, because its parent is the sealed
   `System.IndexOutOfRangeException` on the CLR (`TypeLoadException`).
 

@@ -96,6 +96,12 @@ private fun decoding(loader: ImageLoader) = runBlocking {
     }
     check("equal requests are equal", request("a.png") == request("a.png") && request("a.png").hashCode() == request("a.png").hashCode(), true)
     check("other requests are not", request("a.png") == request("b.png"), false)
+    // These compare maps, which crashed a native program with ilc 11.0.0 (dotnet/runtime#136073).
+    fun withUser(user: String) = request("a.png") { memoryCacheKeyExtra("user", user); memoryCacheKeyExtra("theme", "dark") }
+    check("requests with equal extras are equal", withUser("1") == withUser("1"), true)
+    check("requests with other extras are not", withUser("1") == withUser("2"), false)
+    fun key(user: String) = MemoryCache.Key("a.png", mapOf("user" to user, "theme" to "dark"))
+    check("cache keys compare their extras", listOf(key("1") == key("1"), key("1") == key("2"), hashSetOf(key("1")).contains(key("1"))), listOf(true, false, true))
     val text = loader.execute(request("text"))
     check("not an image", (text as? ErrorResult)?.throwable is IllegalArgumentException || (text as? ErrorResult)?.throwable is IllegalStateException, true)
     println("     ${(text as? ErrorResult)?.throwable?.message}")
