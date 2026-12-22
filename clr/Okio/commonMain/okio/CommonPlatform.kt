@@ -24,7 +24,8 @@ internal expect fun ByteArray.toUtf8String(): String
 internal expect fun String.asUtf8ToByteArray(): ByteArray
 
 // TODO make internal https://youtrack.jetbrains.com/issue/KT-37316
-expect class ArrayIndexOutOfBoundsException(message: String?) : IndexOutOfBoundsException
+// CLR: an alias, because IndexOutOfBoundsException is the sealed System.IndexOutOfRangeException there.
+typealias ArrayIndexOutOfBoundsException = IndexOutOfBoundsException
 
 expect class Lock
 

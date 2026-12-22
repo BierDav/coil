@@ -69,6 +69,25 @@ fun main() {
     memoryCache[MemoryCache.Key("c")] = MemoryCache.Value(ColorImage(size = 400L))
     expect("memory cache evicts LRU", memoryCache[MemoryCache.Key("a")] == null || memoryCache.size <= 1000L, true)
 
+    // Copied maps: their entries are wrapped by private nested classes.
+    val key = MemoryCache.Key("d", mapOf("size" to "10x10", "scale" to "FIT"))
+    memoryCache[key] = MemoryCache.Value(ColorImage(size = 100L), mapOf("disk" to 1))
+    expect("memory cache key extras", key.extras.entries.map { "${it.key}=${it.value}" }, listOf("size=10x10", "scale=FIT"))
+    expect("memory cache value extras", memoryCache[key]?.extras?.entries?.single()?.value, 1)
+    expect("memory cache keys", key in memoryCache.keys, true)
+    memoryCache.trimToSize(0)
+    expect("memory cache trim", memoryCache.size, 0L)
+
+    // The editor and snapshot hand-over paths.
+    val second = checkNotNull(diskCache.openSnapshot("key")).closeAndOpenEditor()
+    second?.abort()
+    expect("disk cache closeAndOpenEditor", second != null, true)
+    expect("disk cache remove", diskCache.remove("key"), true)
+    expect("disk cache miss", diskCache.openSnapshot("key"), null)
+    diskCache.shutdown()
+
+    imageLoaderTest(root / "loader_cache", ::expect)
+
     fs.deleteRecursively(root)
     println("coil-smoke: PASS")
 }

@@ -28,10 +28,6 @@ internal actual fun ByteArray.toUtf8String(): String = commonToUtf8String()
 
 internal actual fun String.asUtf8ToByteArray(): ByteArray = commonAsUtf8ToByteArray()
 
-actual open class ArrayIndexOutOfBoundsException actual constructor(
-  message: String?,
-) : IndexOutOfBoundsException(message)
-
 actual class Lock {
   companion object {
     val instance = Lock()

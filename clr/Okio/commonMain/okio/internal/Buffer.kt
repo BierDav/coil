@@ -814,7 +814,8 @@ internal inline fun Buffer.commonReadUtf8(byteCount: Long): String {
   if (byteCount == 0L) return ""
 
   val s = head!!
-  if (s.pos + byteCount > s.limit) {
+  // DotKt: Long operand first. DotKt 0.9.41 gives `Int + Long` inside a comparison the type Int.
+  if (byteCount + s.pos > s.limit) {
     // If the string spans multiple segments, delegate to readBytes().
 
     return readByteArray(byteCount).commonToUtf8String()

@@ -88,17 +88,17 @@ internal object ClrFileSystem : FileSystem() {
     return ClrFileHandle(true, openStream(file, mode, FileAccess.ReadWrite))
   }
 
-  override fun source(file: Path): Source = openReadOnly(file).source()
+  override fun source(file: Path): Source = openReadOnly(file).closingAfter { source() }
 
   override fun sink(file: Path, mustCreate: Boolean): Sink {
     val stream = openStream(file, if (mustCreate) FileMode.CreateNew else FileMode.Create, FileAccess.Write)
-    return ClrFileHandle(true, stream).sink()
+    return ClrFileHandle(true, stream).closingAfter { sink() }
   }
 
   override fun appendingSink(file: Path, mustExist: Boolean): Sink {
     if (mustExist && !ClrFile.Exists(file.toString())) throw IOException("$file doesn't exist.")
     val handle = ClrFileHandle(true, openStream(file, FileMode.OpenOrCreate, FileAccess.ReadWrite))
-    return handle.appendingSink()
+    return handle.closingAfter { appendingSink() }
   }
 
   override fun createDirectory(dir: Path, mustCreate: Boolean) {
@@ -138,6 +138,9 @@ internal object ClrFileSystem : FileSystem() {
   override fun createSymlink(source: Path, target: Path) {
     ClrFile.CreateSymbolicLink(source.toString(), target.toString())
   }
+
+  /** Opens a stream on this handle and closes the handle, which then releases the file when the stream closes. */
+  private inline fun <T> FileHandle.closingAfter(open: FileHandle.() -> T): T = use { it.open() }
 
   private fun openStream(file: Path, mode: FileMode, access: FileAccess): FileStream {
     try {

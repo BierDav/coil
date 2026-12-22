@@ -63,17 +63,26 @@ class DeDupeConcurrentRequestStrategy : ConcurrentRequestStrategy {
                 continue
             }
 
-            var succeeded = false
-            try {
-                return block().also {
-                    succeeded = true
-                }
-            } finally {
-                synchronized(lock) {
-                    concurrentRequests -= key
-                }
-                request.complete(succeeded)
+            return lead(key, request, block)
+        }
+    }
+
+    // Not inside the loop above: DotKt 0.9.41 miscompiles a suspend call in a try in a loop.
+    private suspend fun lead(
+        key: String,
+        request: CompletableDeferred<Boolean>,
+        block: suspend () -> FetchResult,
+    ): FetchResult {
+        var succeeded = false
+        try {
+            return block().also {
+                succeeded = true
             }
+        } finally {
+            synchronized(lock) {
+                concurrentRequests -= key
+            }
+            request.complete(succeeded)
         }
     }
 }

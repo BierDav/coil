@@ -24,14 +24,16 @@ internal class RealDiskCache(
         valueCount = 2,
     )
 
+    // Lambdas, not ::RealSnapshot and ::RealEditor: DotKt 0.9.41 emits a reference to a private nested class's
+    // constructor where that constructor is inaccessible (MethodAccessException).
     override val size get() = cache.size()
 
     override fun openSnapshot(key: String): Snapshot? {
-        return cache[key.hash()]?.let(::RealSnapshot)
+        return cache[key.hash()]?.let { RealSnapshot(it) }
     }
 
     override fun openEditor(key: String): Editor? {
-        return cache.edit(key.hash())?.let(::RealEditor)
+        return cache.edit(key.hash())?.let { RealEditor(it) }
     }
 
     override fun remove(key: String): Boolean {
@@ -54,7 +56,7 @@ internal class RealDiskCache(
         override val data get() = snapshot.file(ENTRY_DATA)
 
         override fun close() = snapshot.close()
-        override fun closeAndOpenEditor() = snapshot.closeAndEdit()?.let(::RealEditor)
+        override fun closeAndOpenEditor() = snapshot.closeAndEdit()?.let { RealEditor(it) }
     }
 
     private class RealEditor(private val editor: DiskLruCache.Editor) : Editor {
@@ -63,7 +65,7 @@ internal class RealDiskCache(
         override val data get() = editor.file(ENTRY_DATA)
 
         override fun commit() = editor.commit()
-        override fun commitAndOpenSnapshot() = editor.commitAndGet()?.let(::RealSnapshot)
+        override fun commitAndOpenSnapshot() = editor.commitAndGet()?.let { RealSnapshot(it) }
         override fun abort() = editor.abort()
     }
 
