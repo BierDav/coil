@@ -128,7 +128,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: BierDav/dotktx.compose.tizen
-          ref: b0194eae172d53802caf4da105785733f2cef568 # clr/aot
+          ref: 9c15b8bb5004f76f75e7184e3796375952db73f0 # clr/aot
           path: aot-tools
           sparse-checkout: samples/kotlin-hello/AotRoots
       - uses: actions/download-artifact@v4
