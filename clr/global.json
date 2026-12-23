@@ -1,7 +1,7 @@
 {
   "msbuild-sdks": {
-    "DotKt.Sdk.Mpp": "0.9.42-bierdav.6",
-    "DotKt.Sdk": "0.9.42-bierdav.6",
+    "DotKt.Sdk.Mpp": "0.9.42-main.4b9d5b8e0.1",
+    "DotKt.Sdk": "0.9.42-main.4b9d5b8e0.1",
     "Microsoft.Build.NoTargets": "3.7.134"
   }
 }

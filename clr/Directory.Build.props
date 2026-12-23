@@ -22,11 +22,11 @@
     <DotKtXCoilVersion>0.1.0</DotKtXCoilVersion>
     <DotKtXOkioVersion>0.1.0</DotKtXOkioVersion>
     <DotKtXVersionSuffix Condition="'$(DotKtXVersionSuffix)' == ''"></DotKtXVersionSuffix>
-    <DotKtXAtomicFUVersion>[0.9.22-bierdav.6]</DotKtXAtomicFUVersion>
-    <DotKtXCoroutinesVersion>[0.9.20-bierdav.6]</DotKtXCoroutinesVersion>
+    <DotKtXAtomicFUVersion>[0.9.22-main.4b9d5b8e0.1]</DotKtXAtomicFUVersion>
+    <DotKtXCoroutinesVersion>[0.9.20-main.4b9d5b8e0.1]</DotKtXCoroutinesVersion>
 
     <!-- skiko and Compose UI from BierDav/dotktx.compose, release ci-clr-compose-ui-94: scripts/fetch-compose.sh. -->
-    <DotKtXComposeUiVersion Condition="'$(DotKtXComposeUiVersion)' == ''">0.2.0-bierdav.*</DotKtXComposeUiVersion>
+    <DotKtXComposeUiVersion Condition="'$(DotKtXComposeUiVersion)' == ''">0.2.0-main.4b9d5b8e0.*</DotKtXComposeUiVersion>
     <!-- ktor from BierDav/ktor, release ci-clr-dotkt, by the same script. -->
     <DotKtXKtorVersion Condition="'$(DotKtXKtorVersion)' == ''">3.6.2-clr.*</DotKtXKtorVersion>
     <RestoreAdditionalProjectSources Condition="Exists('$(MSBuildThisFileDirectory)artifacts/feed')">$(MSBuildThisFileDirectory)artifacts/feed</RestoreAdditionalProjectSources>
