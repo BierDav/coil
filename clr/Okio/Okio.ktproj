@@ -1,0 +1,20 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>$(DotKtXOkioName)</AssemblyName>
+    <PackageId>$(DotKtXOkioName)</PackageId>
+    <IsPackable>true</IsPackable>
+    <Version>$(DotKtXOkioVersion)$(DotKtXVersionSuffix)+okio-3.18.2</Version>
+    <Authors>Square, Inc.</Authors>
+    <Description>CLR port of Okio 3.18.2 (commonMain unchanged, nonJvm actuals, System.IO FileSystem) for DotKt.</Description>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <DotKtKotcOptions>-Xexpect-actual-classes -opt-in=kotlin.contracts.ExperimentalContracts -opt-in=kotlin.ExperimentalMultiplatform -opt-in=okio.ExperimentalFileSystem</DotKtKotcOptions>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- okio/src/commonMain + okio/src/systemFileSystemMain from square/okio tag parent-3.18.2, unchanged. -->
+    <DotKtCommon Include="commonMain/**/*.kt" />
+    <!-- CLR fragment (default **/*.kt glob): copies of nonJvmMain, nonJsMain, nonAppleMain, hashFunctions,
+         nativeMain/FileSystem.kt, plus ClrFileSystem. -->
+  </ItemGroup>
+</Project>

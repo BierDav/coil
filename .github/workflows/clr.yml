@@ -1,0 +1,142 @@
+name: clr
+
+on:
+  push:
+    branches: [clr/dotkt]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: clr-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      DOTNET_NOLOGO: "1"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      SUFFIX: -bierdav.${{ github.run_number }}
+      # Read by MSBuild; clr/scripts/find-dotkt-bugs.py needs JSON.
+      DotKtBirFormat: json
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('clr/**/*.ktproj', 'clr/*.props', 'clr/global.json') }}
+      - name: Download the patched DotKt SDK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: clr/scripts/fetch-dotkt.sh
+      - name: Download skiko, Compose UI and ktor
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: clr/scripts/fetch-compose.sh
+      - name: Build DotKtX.Okio
+        working-directory: clr
+        run: dotnet build Okio/Okio.ktproj -c Release -p:DotKtXVersionSuffix=$SUFFIX 2>&1 | tee ../okio-build.log; exit ${PIPESTATUS[0]}
+      - name: Build DotKtX.Coil3 (coil-core)
+        working-directory: clr
+        run: dotnet build CoilCore/CoilCore.ktproj -c Release -p:DotKtXVersionSuffix=$SUFFIX 2>&1 | tee ../coil-core-build.log; exit ${PIPESTATUS[0]}
+      - name: Build DotKtX.Coil3.Network (coil-network-core)
+        working-directory: clr
+        run: dotnet build CoilNetworkCore/CoilNetworkCore.ktproj -c Release -p:DotKtXVersionSuffix=$SUFFIX 2>&1 | tee ../coil-network-core-build.log; exit ${PIPESTATUS[0]}
+      - name: Build DotKtX.Coil3.Singleton (coil)
+        working-directory: clr
+        run: dotnet build Coil/Coil.ktproj -c Release -p:DotKtXVersionSuffix=$SUFFIX 2>&1 | tee ../coil-build.log; exit ${PIPESTATUS[0]}
+      - name: Build DotKtX.Coil3.Compose (coil-compose-core, coil-compose)
+        working-directory: clr
+        run: dotnet build CoilCompose/CoilCompose.ktproj -c Release -p:DotKtXVersionSuffix=$SUFFIX 2>&1 | tee ../coil-compose-build.log; exit ${PIPESTATUS[0]}
+      - name: Build DotKtX.Coil3.Network.Ktor3 and DotKtX.Coil3.Svg
+        working-directory: clr
+        run: |
+          for p in CoilNetworkKtor3 CoilSvg; do dotnet build $p/$p.ktproj -c Release -p:DotKtXVersionSuffix=$SUFFIX || exit 1; done 2>&1 | tee ../coil-ktor3-svg-build.log; exit ${PIPESTATUS[0]}
+      - name: Check for code DotKt miscompiles
+        run: python3 clr/scripts/find-dotkt-bugs.py clr/artifacts/obj
+      - name: Smoke test (Okio + coil caches at runtime)
+        working-directory: clr
+        run: |
+          set +e
+          dotnet run --project tests/CoilSmoke/CoilSmoke.ktproj -c Release 2>&1 | tee ../coil-smoke.log
+          status=${PIPESTATUS[0]}
+          echo "::warning title=coil-smoke exit $status::progress: $(grep -E '^(ok |step |coil-smoke)' ../coil-smoke.log | tr '\n' ';' | tail -c 900)"
+          [ $status -ne 0 ] && echo "::error title=coil-smoke failed::$(grep -A 25 'Unhandled exception' ../coil-smoke.log | tr '\n' ' ' | tr -s ' ' | head -c 3800)"
+          exit $status
+      - name: Image test (skiko decoding, AsyncImage in a Compose scene)
+        working-directory: clr
+        run: |
+          sudo apt-get install -y -q libegl1 libgl1 libfontconfig1 >/dev/null
+          dotnet build tests/ImageSmoke/ImageSmoke.ktproj -c Release 2>&1 | tee ../image-smoke-build.log | tail -5; [ ${PIPESTATUS[0]} -eq 0 ]
+          timeout 300 dotnet artifacts/bin/ImageSmoke/Release/net10.0/ImageSmoke.dll
+      - name: Verify the compiled code
+        run: python3 clr/scripts/check-il.py clr/artifacts/bin/ImageSmoke/Release/net10.0/DotKtX.{Okio,Coil3}*.dll
+      - name: Load every type and run every static initializer
+        run: timeout 180 dotnet run --file clr/scripts/load-types.cs -- clr/artifacts/bin/ImageSmoke/Release/net10.0/DotKtX.{Okio,Coil3}*.dll
+      - uses: actions/upload-artifact@v4
+        with:
+          name: smoke
+          path: clr/artifacts/bin/*Smoke/Release/net10.0
+      - name: Pack
+        working-directory: clr
+        run: |
+          dotnet pack Okio/Okio.ktproj -c Release --no-build -p:DotKtXVersionSuffix=$SUFFIX
+          dotnet pack CoilCore/CoilCore.ktproj -c Release --no-build -p:DotKtXVersionSuffix=$SUFFIX
+          dotnet pack CoilNetworkCore/CoilNetworkCore.ktproj -c Release --no-build -p:DotKtXVersionSuffix=$SUFFIX
+          dotnet pack Coil/Coil.ktproj -c Release --no-build -p:DotKtXVersionSuffix=$SUFFIX
+          dotnet pack CoilComposeCore/CoilComposeCore.ktproj -c Release --no-build -p:DotKtXVersionSuffix=$SUFFIX
+          dotnet pack CoilCompose/CoilCompose.ktproj -c Release --no-build -p:DotKtXVersionSuffix=$SUFFIX
+          dotnet pack CoilNetworkKtor3/CoilNetworkKtor3.ktproj -c Release --no-build -p:DotKtXVersionSuffix=$SUFFIX
+          dotnet pack CoilSvg/CoilSvg.ktproj -c Release --no-build -p:DotKtXVersionSuffix=$SUFFIX
+          ls -la artifacts/packages
+      - name: Publish to release ci-clr-dotkt
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view ci-clr-dotkt -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create ci-clr-dotkt -R "$GITHUB_REPOSITORY" --prerelease --target "$GITHUB_SHA" \
+              --title "CLR (DotKt) CI packages" --notes "Rolling prerelease: DotKtX.Okio and DotKtX.Coil3 nupkgs built from branch clr/dotkt."
+          gh release upload ci-clr-dotkt -R "$GITHUB_REPOSITORY" --clobber clr/artifacts/packages/*.nupkg
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: clr-build-logs
+          path: "*.log"
+
+  # The same tests as NativeAOT executables, which is what the TV will run.
+  aot:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [CoilSmoke, ImageSmoke]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: BierDav/dotktx.compose.tizen
+          ref: 9c15b8bb5004f76f75e7184e3796375952db73f0 # clr/aot
+          path: aot-tools
+          sparse-checkout: samples/kotlin-hello/AotRoots
+      - uses: actions/download-artifact@v4
+        with: { name: smoke, path: smoke }
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - run: sudo apt-get install -y -q libegl1 libgl1 libfontconfig1 >/dev/null
+      - run: clr/scripts/aot-smoke.sh smoke/${{ matrix.test }}/Release/net10.0 MainKt aot-tools/samples/kotlin-hello/AotRoots/AotRoots.csproj

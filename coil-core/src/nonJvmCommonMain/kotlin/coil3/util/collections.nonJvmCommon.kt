@@ -10,7 +10,7 @@ private class LruMutableMap<K : Any, V : Any>(
 ) : MutableMap<K, V> by delegate {
 
     override val entries: MutableSet<MutableMap.MutableEntry<K, V>>
-        get() = delegate.entries.mapTo(mutableSetOf(), ::MutableEntry)
+        get() = delegate.entries.mapTo(mutableSetOf()) { MutableEntry(it) }
 
     override fun get(key: K): V? {
         // Remove then re-add the item to move it to the top of the insertion order.
@@ -57,7 +57,7 @@ private class ImmutableMap<K, V>(
 ) : Map<K, V> by delegate {
 
     override val entries: Set<Map.Entry<K, V>>
-        get() = delegate.entries.mapTo(mutableSetOf(), ::ImmutableEntry)
+        get() = delegate.entries.mapTo(mutableSetOf()) { ImmutableEntry(it) }
 
     override fun equals(other: Any?) = delegate == other
     override fun hashCode() = delegate.hashCode()

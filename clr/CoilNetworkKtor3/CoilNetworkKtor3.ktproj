@@ -1,0 +1,32 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>$(DotKtXCoilNetworkKtor3Name)</AssemblyName>
+    <PackageId>$(DotKtXCoilNetworkKtor3Name)</PackageId>
+    <IsPackable>true</IsPackable>
+    <Version>$(DotKtXCoilVersion)$(DotKtXVersionSuffix)+coil-3.7.0</Version>
+    <Authors>Coil Contributors</Authors>
+    <Description>CLR port of coil-network-ktor3 3.7.0 for DotKt.</Description>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <DotKtKotcOptions>-Xexpect-actual-classes -opt-in=kotlin.contracts.ExperimentalContracts -opt-in=kotlin.ExperimentalMultiplatform -opt-in=coil3.annotation.InternalCoilApi -opt-in=coil3.annotation.ExperimentalCoilApi -opt-in=coil3.annotation.DelicateCoilApi</DotKtKotcOptions>
+    <_CoilSrc>$(CoilRoot)coil-network-ktor3/src/</_CoilSrc>
+  </PropertyGroup>
+  <ItemGroup>
+    <DotKtCommon Include="$(_CoilSrc)commonMain/kotlin/**/*.kt" />
+    <KotlinCompile Include="$(_CoilSrc)commonMain/kotlin/**/*.kt" />
+    <!-- Instead of nonJvmCommonMain, which needs kotlinx-io-okio. -->
+    <KotlinCompile Include="clrMain/kotlin/**/*.kt" />
+    <!-- nativeMain only registers the fetcher through Kotlin/Native's @EagerInitialization, which the CLR
+         lacks: add KtorNetworkFetcherFactory() to the ImageLoader's components explicitly. -->
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../CoilNetworkCore/CoilNetworkCore.ktproj" />
+    <ProjectReference Include="../CoilCore/CoilCore.ktproj" />
+    <ProjectReference Include="../Okio/Okio.ktproj" />
+    <!-- From BierDav/ktor, release ci-clr-dotkt. -->
+    <PackageReference Include="DotKtX.Io.Ktor.Client" Version="$(DotKtXKtorVersion)" />
+    <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
+    <None Include="../../LICENSE.txt" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>

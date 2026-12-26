@@ -1,0 +1,37 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <IsPackable>false</IsPackable>
+    <BaseOutputPath>$(MSBuildThisFileDirectory)artifacts/bin/$(MSBuildProjectName)/</BaseOutputPath>
+    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)artifacts/obj/$(MSBuildProjectName)/</BaseIntermediateOutputPath>
+    <PackageOutputPath>$(MSBuildThisFileDirectory)artifacts/packages/</PackageOutputPath>
+
+    <!-- "DotKtX." + PascalCase Kotlin root package (tmyt/dotktx.compose convention). -->
+    <DotKtXOkioName>DotKtX.Okio</DotKtXOkioName>
+    <DotKtXCoilCoreName>DotKtX.Coil3</DotKtXCoilCoreName>
+    <DotKtXCoilNetworkCoreName>DotKtX.Coil3.Network</DotKtXCoilNetworkCoreName>
+    <!-- Modules sharing a root package with another get the Maven artifact's suffix. -->
+    <DotKtXCoilName>DotKtX.Coil3.Singleton</DotKtXCoilName>
+    <DotKtXCoilComposeCoreName>DotKtX.Coil3.Compose.Core</DotKtXCoilComposeCoreName>
+    <DotKtXCoilComposeName>DotKtX.Coil3.Compose</DotKtXCoilComposeName>
+    <DotKtXCoilSvgName>DotKtX.Coil3.Svg</DotKtXCoilSvgName>
+    <DotKtXCoilNetworkKtor3Name>DotKtX.Coil3.Network.Ktor3</DotKtXCoilNetworkKtor3Name>
+
+    <!-- Upstream sources: Coil in this repository, okio parent-3.18.2 (vendored in Okio/commonMain). -->
+    <DotKtXCoilVersion>0.1.0</DotKtXCoilVersion>
+    <DotKtXOkioVersion>0.1.0</DotKtXOkioVersion>
+    <DotKtXVersionSuffix Condition="'$(DotKtXVersionSuffix)' == ''"></DotKtXVersionSuffix>
+    <DotKtXAtomicFUVersion>[0.9.22-bierdav.6]</DotKtXAtomicFUVersion>
+    <DotKtXCoroutinesVersion>[0.9.20-bierdav.6]</DotKtXCoroutinesVersion>
+
+    <!-- skiko and Compose UI from BierDav/dotktx.compose, release ci-clr-compose-ui-94: scripts/fetch-compose.sh. -->
+    <DotKtXComposeUiVersion Condition="'$(DotKtXComposeUiVersion)' == ''">0.2.0-bierdav.*</DotKtXComposeUiVersion>
+    <!-- ktor from BierDav/ktor, release ci-clr-dotkt, by the same script. -->
+    <DotKtXKtorVersion Condition="'$(DotKtXKtorVersion)' == ''">3.6.2-clr.*</DotKtXKtorVersion>
+    <RestoreAdditionalProjectSources Condition="Exists('$(MSBuildThisFileDirectory)artifacts/feed')">$(MSBuildThisFileDirectory)artifacts/feed</RestoreAdditionalProjectSources>
+
+    <!-- Upstream coil sources live in the repository root, one level up. -->
+    <CoilRoot>$(MSBuildThisFileDirectory)../</CoilRoot>
+  </PropertyGroup>
+</Project>

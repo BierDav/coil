@@ -1,0 +1,14 @@
+<Project Sdk="DotKt.Sdk">
+  <!-- Runtime smoke test for DotKtX.Okio and DotKtX.Coil3 without Skia: Okio buffers, hashes and
+       the System.IO FileSystem, coil's DiskCache (DiskLruCache) and MemoryCache, and ImageLoader with the network fetcher. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <DotKtKotcOptions>-opt-in=coil3.annotation.ExperimentalCoilApi</DotKtKotcOptions>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../CoilCore/CoilCore.ktproj" />
+    <ProjectReference Include="../../CoilNetworkCore/CoilNetworkCore.ktproj" />
+    <ProjectReference Include="../../Okio/Okio.ktproj" />
+    <PackageReference Include="DotKtX.Coroutines" Version="$(DotKtXCoroutinesVersion)" />
+  </ItemGroup>
+</Project>
