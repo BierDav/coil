@@ -1,6 +1,6 @@
 # Coil on the CLR (DotKt): notes
 
-Branch `clr/dotkt` of BierDav/coil builds Coil 3.7.0 for .NET with DotKt (SDK `DotKt.Sdk.Mpp` 0.9.41),
+Branch `clr/dotkt` of BierDav/coil builds Coil from this checkout for .NET with DotKt (SDK `DotKt.Sdk.Mpp` 0.9.42-bierdav.6),
 following tmyt/dotktx.compose: upstream common sources unchanged, CLR actuals beside them, assembly
 names `DotKtX.<root package in PascalCase>`. Everything lives in `clr/`; CI is
 `.github/workflows/clr.yml`, and packages go to the rolling prerelease `ci-clr-dotkt`.
