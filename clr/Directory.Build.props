@@ -18,7 +18,7 @@
     <DotKtXCoilSvgName>DotKtX.Coil3.Svg</DotKtXCoilSvgName>
     <DotKtXCoilNetworkKtor3Name>DotKtX.Coil3.Network.Ktor3</DotKtXCoilNetworkKtor3Name>
 
-    <!-- Upstream sources: coil tag 3.7.0 (this repository), okio parent-3.18.2 (vendored in Okio/commonMain). -->
+    <!-- Upstream sources: Coil in this repository, okio parent-3.18.2 (vendored in Okio/commonMain). -->
     <DotKtXCoilVersion>0.1.0</DotKtXCoilVersion>
     <DotKtXOkioVersion>0.1.0</DotKtXOkioVersion>
     <DotKtXVersionSuffix Condition="'$(DotKtXVersionSuffix)' == ''"></DotKtXVersionSuffix>
